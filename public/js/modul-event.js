@@ -14,6 +14,7 @@ const initEventList = () => {
     const dialog = modal.querySelector('[role="dialog"]');
     const modalTitle = modal.querySelector('#event-modal-title');
     const message = modal.querySelector('#event-modal-message');
+    const details = modal.querySelector('#event-modal-details');
     const cancel = modal.querySelector('#event-modal-cancel');
     const deleteForm = modal.querySelector('#event-delete-form');
     const confirmButton = modal.querySelector('#event-confirm-delete');
@@ -29,21 +30,62 @@ const initEventList = () => {
         const title = row
             .querySelector('[data-label="Judul"]')
             .textContent.trim();
+        
+        const isDelete = trigger.dataset.action === 'delete';
 
-        modalTitle.textContent = 'Hapus event?';
+        details.replaceChildren();
+
+        modalTitle.textContent = isDelete
+            ? `Hapus Event?`
+            : `Detail Event`;
 
         message.textContent =
-            `Event "${title}" akan dihapus permanen. ` +
-            `Peserta dan panitia terkait akan kehilangan relasi event, ` +
-            `sedangkan tugas terkait ikut terhapus.`;
+            isDelete
+                ? `Event "${title}" akan dihapus permanen. ` +
+                  `Peserta dan panitia terkait akan kehilangan relasi event, ` +
+                  `sedangkan tugas terkait ikut terhapus.`
+                : title;
 
-        deleteForm.hidden = false;
-        confirmButton.disabled = false;
+        details.hidden = isDelete;
+        deleteForm.hidden = !isDelete;
+        confirmButton.hidden = !isDelete;
 
+        cancel.textContent = isDelete ? 'Batal' : 'Tutup';
+
+        if (isDelete) { 
         deleteForm.setAttribute(
             'action',
             trigger.dataset.deleteUrl
         );
+        } else{
+            deleteForm.removeAttribute('action');
+            const fields = [
+                ['Deskripsi',
+                row.dataset.description || 'Tidak ada deskripsi'],
+                ['Kategori',
+                'Tanggal',
+                'Waktu',
+                'Lokasi',
+                'Kuota',
+                'Peserta',
+                'Panitia',
+                'Tugas',
+                'Status'
+            ].map(label => [
+                label,
+                row.querySelector(
+                    `[data-label="${label}"]`
+                ).textContent.trim()
+            ])
+        ];
+          fields.forEach(([label, value]) => {
+            const dt = document.createElement('dt');
+            const dd = document.createElement('dd');
+            dt.textContent = label;
+            dd.textContent = value;
+            details.append(dt, dd);
+          });
+        }
 
         modal.classList.add('is-open');
         modal.setAttribute('aria-hidden', 'false');
@@ -79,7 +121,9 @@ const initEventList = () => {
 
         const row = trigger.closest('[data-event-row]');
 
-        if (!row || trigger.dataset.action !== 'delete') return;
+        if (!row || 
+            !['detail', 'delete'].includes(trigger.dataset.action)
+        ) return;
 
         openModal(trigger, row);
     });

@@ -100,7 +100,8 @@
 
                 <% events.forEach((e, i) => { %>
 
-                    <tr data-event-row>
+                    <tr data-event-row
+                        data-description="<%= e.deskripsi || '' %>">
 
                         <td data-label="No">
                             <%= i + 1 %>
@@ -130,7 +131,7 @@
                             <%= e.kuota %>
                         </td>
 
-                        <td data-label="Jumlah Peserta">
+                        <td data-label="Peserta">
                             <a href="/event/<%= e.id %>/peserta">
                                 <%= e.jumlah_peserta %>
                             </a>
@@ -157,6 +158,11 @@
                         <td data-label="Aksi">
 
                             <div class="aksi">
+                                <button type="button"
+                                    data-action="detail"
+                                    class="btn btn-sm">
+                                    Detail
+                                 </button>
 
                                 <a href="/event/<%= e.id %>/peserta" class="btn btn-sm">
                                     Peserta
@@ -226,7 +232,12 @@
             </button>
         </div>
 
-        <p id="event-modal-message"></p>
+        <p id="event-modal-message">
+            <dl id="event-modal-details"
+                class="event-details"
+                hidden>
+            </dl>
+        </p>
 
         <div class="event-dialog-actions">
 

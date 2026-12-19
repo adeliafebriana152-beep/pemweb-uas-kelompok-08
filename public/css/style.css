@@ -1021,3 +1021,19 @@ body.event-modal-open {
         flex-wrap: wrap;
     }
 }
+
+.event-details {
+    display: grid;
+    grid-template-columns: minmax(85px, 1fr) 2fr;
+    gap: 8px 12px;
+    font-size: 14px;
+}
+.event-details dt {
+    color: #62758a;
+    font-weight: 600;
+}
+.event-details dd {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
