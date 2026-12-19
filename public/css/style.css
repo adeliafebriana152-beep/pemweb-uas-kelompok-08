@@ -1037,3 +1037,49 @@ body.event-modal-open {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
+
+.event-module .event-row-hidden {
+    display: none !important;
+}
+.event-module .event-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+.event-module .event-stat {
+    display: grid;
+    gap: 3px;
+    padding: 16px 20px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+.event-module .event-stat span {
+    color: #62758a;
+    font-size: 13px;
+}
+.event-module .event-stat strong {
+    color: var(--navy);
+    font-size: 25px;
+    line-height: 1.25;
+}
+.event-module .event-filter-note {
+    color: #62758a;
+    font-size: 13px;
+    margin: 0 0 12px;
+}
+.event-module .event-filter-note a {
+    font-weight: 600;
+    color: var(--blue);
+}
+
+@media (max-width: 600px) {
+    .event-module .event-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+    .event-module .event-stat {
+        padding: 12px 15px;
+    }
+}

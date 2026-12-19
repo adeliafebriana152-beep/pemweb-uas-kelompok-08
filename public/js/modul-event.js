@@ -5,8 +5,59 @@ const initEventList = () => {
     if (!list) return;
 
     const tbody = list.querySelector('#event-table-body');
+    const filter = list.querySelector('#event-search');
+    const search = list.querySelector('#event-search-form');
+    const status = list.querySelector('#event-status-filter');
     const count = list.querySelector('#event-count');
-    const rows = [...tbody.querySelectorAll('[data-event-row]')];
+    const empty = list.querySelector('#event-empty');
+    const tableWarp = list.querySelector('#event-table-wrap');
+    
+    const filterEvents = () => {
+        const keyword = search.value.trim().toLowerCase();
+        const rows = [...tbody.querySelectorAll('[data-event-row]')];
+
+        let visible = 0;
+
+        rows.forEach(row => {
+            const searchable = ['Judul', 'Kategori', 'Lokasi'].map(label =>
+                row.querySelector(`[data-label="${label}"]`)
+                    .textContent.trim()).join(' ').toLowerCase('id');
+                
+            const matches = searchable.includes(keyword) &&
+                (!status.value || row.dataset.status === status.value);
+            row.classList.toggle('event-row-hidden', !matches);
+
+            if(matches) {visible++;
+                row.querySelector('[data-label="No"]').textContent = String(visible);
+            }
+        });
+        count.textContent = 
+            `Menampilkan ${visible} dari ${rows.length} event`;
+        empty.textContent = rows.length || keyword || status.value
+            ? 'Tidak ada event yang sesuai dengan pencarian'
+            : 'Belum ada event yang dimuat';
+        
+        empty.hidden = visible !== 0;
+        tableWarp.hidden = visible === 0;
+    };
+    search.addEventListener('input', filterEvents);
+
+status.addEventListener('change', filterEvents);
+filter.addEventListener('submit', event => {
+    event.preventDefault();
+    filterEvents();
+});
+
+filter.addEventListener('reset', event => {
+    event.preventDefault();
+    search.value = '';
+    status.value = '';
+
+    filterEvents();
+    search.focus();
+});
+
+filterEvents();
 
     count.textContent = `Menampilkan ${rows.length} event`;
 

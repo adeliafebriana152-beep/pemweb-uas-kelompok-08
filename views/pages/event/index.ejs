@@ -26,6 +26,34 @@
         </div>
     <% } %>
 
+<div class="event-summary">
+    <div class="event-stat">
+        <span>
+            <%= q || status ? 'Event dimuat' : 'Total Event' %>
+        </span>
+        <strong><%= events.length %></strong>
+    </div>
+
+    <% ['dibuka', 'ditutup', 'selesai'].forEach(s => { %>
+
+        <div class="event-stat">
+            <span>
+                <%= s.charAt(0).toUpperCase() + s.slice(1) %>
+            </span>
+            <strong>
+                <%= events.filter(e => e.status === s).length %>
+            </strong>
+        </div>
+    <% }) %>
+</div>
+
+<% if (q || status) { %>
+    <p class="event-filter-note">
+        Daftar ini sudah dibatasi oleh filter awal dari server.
+        Live search bekerja pada data yang dimuat.
+        <a href="/event">Muat semua event</a>.
+    </p>
+<% } %>
 
 <!--FILTER EVENT -->
 <form id="event-filter" 
@@ -40,7 +68,7 @@
         type="search"
         id="event-search"
         name="q"
-        placeholder="Cari judul event..."
+        placeholder="Judul, kategori, atau lokasi..."
         value="<%= q %>"
         autocomplete="off"
     >
@@ -61,15 +89,17 @@
 </div>
 
     <button type="submit" class="btn">Cari</button>
-    <a href="/event" class="btn">Reset</a>
-
+    <button type="reset" class="btn">Reset</button>
+    <noscript>
+        <a href="/event" class="btn">Muat semua event</a>
+    </noscript>
 </form>
 
 
 <!-- DAFTAR EVENT -->
 <div class="event-results">
         <p id="event-count" role="status" aria-live="polite">
-            Menampilkan <%= events.length %> event
+            Menampilkan <%= events.length %> dari <%= events.length %> event
         </p>
     </div>
 
@@ -101,6 +131,7 @@
                 <% events.forEach((e, i) => { %>
 
                     <tr data-event-row
+                        data-status="<%= e.status %>"
                         data-description="<%= e.deskripsi || '' %>">
 
                         <td data-label="No">
