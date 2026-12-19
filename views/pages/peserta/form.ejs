@@ -4,31 +4,43 @@
 <h1><%= title %></h1>
 
 <% if (errors.length > 0) { %>
-  <div class="alert error"><ul>
-    <% errors.forEach(err => { %><li><%= err %></li><% }) %>
-  </ul></div>
+  <div class="alert error">
+    <ul>
+      <% errors.forEach(err => { %>
+        <li><%= err %></li>
+      <% }) %>
+    </ul>
+  </div>
 <% } %>
 
-<form method="POST" action="<%= action %>" class="form">
-  <label>Nama</label>
-  <input type="text" name="nama" maxlength="100" value="<%= peserta.nama || '' %>" required>
+<form method="POST" action="<%= action %>" class="form" id="formPeserta" novalidate>
+  <label for="nama">Nama</label>
+  <input id="nama" type="text" name="nama" maxlength="100" value="<%= peserta.nama || '' %>" required>
+  <small class="error-msg" data-for="nama"></small>
 
-  <label>NIM</label>
-  <input type="text" name="nim" maxlength="20" value="<%= peserta.nim || '' %>" required>
+  <label for="nim">NIM</label>
+  <input id="nim" type="text" name="nim" maxlength="20" value="<%= peserta.nim || '' %>" required>
+  <small class="error-msg" data-for="nim"></small>
 
-  <label>Email</label>
-  <input type="email" name="email" maxlength="100" value="<%= peserta.email || '' %>" required>
+  <label for="email">Email</label>
+  <input id="email" type="email" name="email" maxlength="100" value="<%= peserta.email || '' %>" required>
+  <small class="error-msg" data-for="email"></small>
 
-  <label>No HP</label>
-  <input type="text" name="no_hp" maxlength="20" value="<%= peserta.no_hp || '' %>" required>
+  <label for="no_hp">No HP</label>
+  <input id="no_hp" type="text" name="no_hp" maxlength="20" value="<%= peserta.no_hp || '' %>" required>
+  <small class="error-msg" data-for="no_hp"></small>
 
-  <label>Prodi</label>
-  <input type="text" name="prodi" maxlength="80" value="<%= peserta.prodi || '' %>" required>
+  <label for="prodi">Prodi</label>
+  <input id="prodi" type="text" name="prodi" maxlength="80" value="<%= peserta.prodi || '' %>" required>
+  <small class="error-msg" data-for="prodi"></small>
 
   <div class="form-actions">
     <button type="submit" class="btn btn-primary">Simpan</button>
     <a href="<%= base %>" class="btn">Batal</a>
   </div>
 </form>
+
+<div id="toastPeserta" class="toast" role="status" aria-live="polite"></div>
+<script src="/js/modul-peserta.js" defer></script>
 
 <%- include('../../partials/footer') %>

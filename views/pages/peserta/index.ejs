@@ -11,9 +11,10 @@
 <% if (msg === 'deleted') { %><div class="alert success">Peserta berhasil dihapus.</div><% } %>
 
 <form method="GET" action="<%= base %>" class="filter">
-  <input type="text" name="q" placeholder="Cari nama atau NIM..." value="<%= q %>">
+  <input id="searchPeserta" type="text" name="q" placeholder="Cari nama atau NIM..." value="<%= q %>">
   <button type="submit" class="btn">Cari</button>
   <a href="<%= base %>" class="btn">Reset</a>
+  <span id="counterPeserta" class="muted"></span>
 </form>
 
 <% if (peserta.length === 0) { %>
@@ -22,22 +23,40 @@
   <div class="table-wrap">
     <table>
       <thead>
-        <tr><th>No</th><th>Nama</th><th>NIM</th><th>Email</th><th>No HP</th><th>Prodi</th><th>Aksi</th></tr>
+        <tr>
+          <th>No</th>
+          <th>Nama</th>
+          <th>NIM</th>
+          <th>Email</th>
+          <th>No HP</th>
+          <th>Prodi</th>
+          <th>Aksi</th>
+        </tr>
       </thead>
-      <tbody>
+      <tbody id="tbodyPeserta">
         <% peserta.forEach((p, i) => { %>
-          <tr>
-            <td><%= i + 1 %></td>
-            <td><%= p.nama %></td>
-            <td><%= p.nim %></td>
-            <td><%= p.email %></td>
-            <td><%= p.no_hp %></td>
-            <td><%= p.prodi %></td>
-            <td class="aksi">
-              <a href="<%= base %>/<%= p.id %>/edit" class="btn btn-sm">Edit</a>
-              <form method="POST" action="<%= base %>/<%= p.id %>/delete" onsubmit="return confirm('Hapus peserta ini?')">
-                <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
-              </form>
+          <tr
+            data-id="<%= p.id %>"
+            data-nama="<%= p.nama %>"
+            data-nim="<%= p.nim %>"
+            data-email="<%= p.email %>"
+            data-no-hp="<%= p.no_hp %>"
+            data-prodi="<%= p.prodi %>"
+          >
+            <td data-label="No"><%= i + 1 %></td>
+            <td data-label="Nama"><%= p.nama %></td>
+            <td data-label="NIM"><%= p.nim %></td>
+            <td data-label="Email"><%= p.email %></td>
+            <td data-label="No HP"><%= p.no_hp %></td>
+            <td data-label="Prodi"><%= p.prodi %></td>
+            <td data-label="Aksi">
+              <div class="aksi">
+                <button type="button" class="btn btn-sm" data-action="detail">Detail</button>
+                <a href="<%= base %>/<%= p.id %>/edit" class="btn btn-sm">Edit</a>
+                <form method="POST" action="<%= base %>/<%= p.id %>/delete" class="form-hapus-peserta">
+                  <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+                </form>
+              </div>
             </td>
           </tr>
         <% }) %>
@@ -45,5 +64,19 @@
     </table>
   </div>
 <% } %>
+
+<div id="modalPeserta" class="modal-backdrop" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">Konfirmasi</h3>
+    <p id="modalMessage"></p>
+    <div class="modal-actions">
+      <button type="button" id="btnBatalModal" class="btn">Batal</button>
+      <button type="button" id="btnKonfirmasiModal" class="btn btn-danger">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<div id="toastPeserta" class="toast" role="status" aria-live="polite"></div>
+<script src="/js/modul-peserta.js" defer></script>
 
 <%- include('../../partials/footer') %>
