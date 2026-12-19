@@ -829,4 +829,51 @@ tbody tr:last-child td {
     .form {
         padding: 14px;
     }
+
 }
+/* =========================================
+   FITUR 1: CUSTOM MODAL PANITIA
+========================================= */
+
+.panitia-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.5);
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px;
+}
+
+.panitia-modal.show {
+    display: flex;
+}
+
+.panitia-modal-content {
+    background: #FFFFFF;
+    width: 100%;
+    max-width: 420px;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+}
+
+.panitia-modal-content h3 {
+    color: #183A5C;
+    margin-top: 0;
+}
+
+.panitia-modal-content p {
+    color: #555555;
+    line-height: 1.6;
+}
+
+.panitia-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 25px;
+}
+

@@ -35,9 +35,9 @@
             <td><%= p.jenis_kelamin %></td>
             <td class="aksi">
               <a href="<%= base %>/<%= p.id %>/edit" class="btn btn-sm">Edit</a>
-              <form method="POST" action="<%= base %>/<%= p.id %>/delete" onsubmit="return confirm('Hapus panitia ini?')">
-                <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
-              </form>
+            <form method="POST" action="<%= base %>/<%= p.id %>/delete" data-delete-form>
+              <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+            </form>
             </td>
           </tr>
         <% }) %>
@@ -45,5 +45,34 @@
     </table>
   </div>
 <% } %>
+
+<!-- FITUR 1: CUSTOM MODAL -->
+<div id="panitiaModal" class="panitia-modal" aria-hidden="true">
+
+    <div class="panitia-modal-content">
+
+        <h3>Konfirmasi Hapus</h3>
+
+        <p>
+            Apakah kamu yakin ingin menghapus data panitia ini?
+        </p>
+
+        <div class="panitia-modal-actions">
+
+            <button type="button" id="modalCancel" class="btn">
+                Batal
+            </button>
+
+            <button type="button" id="modalConfirm" class="btn btn-danger">
+                Ya, Hapus
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="/js/modul-panitia.js" defer></script>
 
 <%- include('../../partials/footer') %>
