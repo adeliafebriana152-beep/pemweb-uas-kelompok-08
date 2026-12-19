@@ -830,3 +830,118 @@ tbody tr:last-child td {
         padding: 14px;
     }
 }
+
+/* =========================================
+   MODERNISASI FRONTEND EVENT - ADEL
+========================================= */
+
+/* Tampilan Daftar Event */
+
+.event-module [hidden] {
+    display: none !important;
+}
+.event-module .event-heading h1 {
+    font-size: clamp(22px, 3vw, 30px);
+    letter-spacing: -0.5px;
+}
+.event-module .event-heading p {
+    margin: 4px 0 0;
+    color: #62758a;
+    font-size: 14px;
+}
+.event-module .event-filter {
+    align-items: flex-end;
+    margin-bottom: 6px;
+}
+.event-module .event-filter-search {
+    flex: 1 1 240px;
+    min-width: 0;
+}
+.event-module .event-filter-status {
+    flex: 0 1 180px;
+}
+.event-module .event-filter label {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--navy);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.event-module .event-filter input,
+.event-module .event-filter select {
+    width: 100%;
+}
+.event-module .event-filter .btn {
+    min-height: 42px;
+}
+.event-module .event-results {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.event-module .event-results p {
+    color: #62758a;
+    font-size: 13px;
+    margin: 8px 0 12px;
+}
+.event-module .event-name {
+    font-weight: 600;
+    color: var(--navy);
+}
+
+.event-module .badge {
+    color: #fff;
+}
+.event-module .badge-dibuka {
+    background: #207548;
+}
+.event-module .badge-ditutup {
+    background: #9a5b14;
+}
+.event-module .badge-selesai {
+    background: #5d6e80;
+}
+
+/* Tampilan Desktop */
+
+@media (min-width: 1101px) {
+
+    .event-module .table-wrap {
+        overflow-x: auto;
+    }
+    .event-module .table-wrap table.event-table:has(td[data-label]) {
+        min-width: 1200px;
+        table-layout: auto;
+    }
+    .event-module .table-wrap table.event-table:has(td[data-label]) th,
+    .event-module .table-wrap table.event-table:has(td[data-label]) td {
+        width: auto;
+        font-size: 12px;
+        padding: 12px 9px;
+    }
+    .event-module .table-wrap table.event-table:has(td[data-label]) td[data-label="Aksi"] .aksi {
+        flex-wrap: wrap;
+        min-width: 160px;
+        gap: 5px;
+    }
+}
+
+.event-module button:focus-visible,
+.event-module a:focus-visible {
+    outline: 3px solid #65a9d8;
+    outline-offset: 2px;
+}
+
+/* Tampilan Mobile */
+
+@media (max-width: 600px) {
+
+    .event-module .event-filter {
+        align-items: stretch;
+    }
+    .event-module .event-filter-search,
+    .event-module .event-filter-status {
+        flex: 1 1 auto;
+    }
+}
