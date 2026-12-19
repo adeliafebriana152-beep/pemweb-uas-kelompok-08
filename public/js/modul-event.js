@@ -1,245 +1,354 @@
-
 const initEventList = () => {
-    const list = document.querySelector('#event-list');
+  const list = document.querySelector("#event-list");
 
-    if (!list) return;
+  if (!list) return;
 
-    const tbody = list.querySelector('#event-table-body');
-    const filter = list.querySelector('#event-search');
-    const search = list.querySelector('#event-search-form');
-    const status = list.querySelector('#event-status-filter');
-    const count = list.querySelector('#event-count');
-    const empty = list.querySelector('#event-empty');
-    const tableWarp = list.querySelector('#event-table-wrap');
-    
-    const filterEvents = () => {
-        const keyword = search.value.trim().toLowerCase();
-        const rows = [...tbody.querySelectorAll('[data-event-row]')];
+  const tbody = list.querySelector("#event-table-body");
+  const filter = list.querySelector("#event-search");
+  const search = list.querySelector("#event-search-form");
+  const status = list.querySelector("#event-status-filter");
+  const count = list.querySelector("#event-count");
+  const empty = list.querySelector("#event-empty");
+  const tableWarp = list.querySelector("#event-table-wrap");
 
-        let visible = 0;
+  const filterEvents = () => {
+    const keyword = search.value.trim().toLowerCase();
+    const rows = [...tbody.querySelectorAll("[data-event-row]")];
 
-        rows.forEach(row => {
-            const searchable = ['Judul', 'Kategori', 'Lokasi'].map(label =>
-                row.querySelector(`[data-label="${label}"]`)
-                    .textContent.trim()).join(' ').toLowerCase('id');
-                
-            const matches = searchable.includes(keyword) &&
-                (!status.value || row.dataset.status === status.value);
-            row.classList.toggle('event-row-hidden', !matches);
+    let visible = 0;
 
-            if(matches) {visible++;
-                row.querySelector('[data-label="No"]').textContent = String(visible);
-            }
-        });
-        count.textContent = 
-            `Menampilkan ${visible} dari ${rows.length} event`;
-        empty.textContent = rows.length || keyword || status.value
-            ? 'Tidak ada event yang sesuai dengan pencarian'
-            : 'Belum ada event yang dimuat';
-        
-        empty.hidden = visible !== 0;
-        tableWarp.hidden = visible === 0;
-    };
-    search.addEventListener('input', filterEvents);
+    rows.forEach((row) => {
+      const searchable = ["Judul", "Kategori", "Lokasi"]
+        .map((label) =>
+          row.querySelector(`[data-label="${label}"]`).textContent.trim(),
+        )
+        .join(" ")
+        .toLowerCase("id");
 
-status.addEventListener('change', filterEvents);
-filter.addEventListener('submit', event => {
+      const matches =
+        searchable.includes(keyword) &&
+        (!status.value || row.dataset.status === status.value);
+      row.classList.toggle("event-row-hidden", !matches);
+
+      if (matches) {
+        visible++;
+        row.querySelector('[data-label="No"]').textContent = String(visible);
+      }
+    });
+    count.textContent = `Menampilkan ${visible} dari ${rows.length} event`;
+    empty.textContent =
+      rows.length || keyword || status.value
+        ? "Tidak ada event yang sesuai dengan pencarian"
+        : "Belum ada event yang dimuat";
+
+    empty.hidden = visible !== 0;
+    tableWarp.hidden = visible === 0;
+  };
+  search.addEventListener("input", filterEvents);
+
+  status.addEventListener("change", filterEvents);
+  filter.addEventListener("submit", (event) => {
     event.preventDefault();
     filterEvents();
-});
+  });
 
-filter.addEventListener('reset', event => {
+  filter.addEventListener("reset", (event) => {
     event.preventDefault();
-    search.value = '';
-    status.value = '';
+    search.value = "";
+    status.value = "";
 
     filterEvents();
     search.focus();
-});
+  });
 
-filterEvents();
+  filterEvents();
 
-    count.textContent = `Menampilkan ${rows.length} event`;
+  count.textContent = `Menampilkan ${rows.length} event`;
 
-    const modal = document.querySelector('#event-modal');
-    const dialog = modal.querySelector('[role="dialog"]');
-    const modalTitle = modal.querySelector('#event-modal-title');
-    const message = modal.querySelector('#event-modal-message');
-    const details = modal.querySelector('#event-modal-details');
-    const cancel = modal.querySelector('#event-modal-cancel');
-    const deleteForm = modal.querySelector('#event-delete-form');
-    const confirmButton = modal.querySelector('#event-confirm-delete');
+  const modal = document.querySelector("#event-modal");
+  const dialog = modal.querySelector('[role="dialog"]');
+  const modalTitle = modal.querySelector("#event-modal-title");
+  const message = modal.querySelector("#event-modal-message");
+  const details = modal.querySelector("#event-modal-details");
+  const cancel = modal.querySelector("#event-modal-cancel");
+  const deleteForm = modal.querySelector("#event-delete-form");
+  const confirmButton = modal.querySelector("#event-confirm-delete");
 
-    let previousFocus = null;
+  let previousFocus = null;
 
-    const openModal = (trigger, row) => {
+  const openModal = (trigger, row) => {
+    previousFocus = trigger;
 
-        previousFocus = trigger;
+    confirmButton.textContent = "Ya, hapus event";
 
-        confirmButton.textContent = 'Ya, hapus event';
+    const title = row.querySelector('[data-label="Judul"]').textContent.trim();
 
-        const title = row
-            .querySelector('[data-label="Judul"]')
-            .textContent.trim();
-        
-        const isDelete = trigger.dataset.action === 'delete';
+    const isDelete = trigger.dataset.action === "delete";
 
-        details.replaceChildren();
+    details.replaceChildren();
 
-        modalTitle.textContent = isDelete
-            ? `Hapus Event?`
-            : `Detail Event`;
+    modalTitle.textContent = isDelete ? `Hapus Event?` : `Detail Event`;
 
-        message.textContent =
-            isDelete
-                ? `Event "${title}" akan dihapus permanen. ` +
-                  `Peserta dan panitia terkait akan kehilangan relasi event, ` +
-                  `sedangkan tugas terkait ikut terhapus.`
-                : title;
+    message.textContent = isDelete
+      ? `Event "${title}" akan dihapus permanen. ` +
+        `Peserta dan panitia terkait akan kehilangan relasi event, ` +
+        `sedangkan tugas terkait ikut terhapus.`
+      : title;
 
-        details.hidden = isDelete;
-        deleteForm.hidden = !isDelete;
-        confirmButton.hidden = !isDelete;
+    details.hidden = isDelete;
+    deleteForm.hidden = !isDelete;
+    confirmButton.hidden = !isDelete;
 
-        cancel.textContent = isDelete ? 'Batal' : 'Tutup';
+    cancel.textContent = isDelete ? "Batal" : "Tutup";
 
-        if (isDelete) { 
-        deleteForm.setAttribute(
-            'action',
-            trigger.dataset.deleteUrl
-        );
-        } else{
-            deleteForm.removeAttribute('action');
-            const fields = [
-                ['Deskripsi',
-                row.dataset.description || 'Tidak ada deskripsi'],
-                ['Kategori',
-                'Tanggal',
-                'Waktu',
-                'Lokasi',
-                'Kuota',
-                'Peserta',
-                'Panitia',
-                'Tugas',
-                'Status'
-            ].map(label => [
-                label,
-                row.querySelector(
-                    `[data-label="${label}"]`
-                ).textContent.trim()
-            ])
-        ];
-          fields.forEach(([label, value]) => {
-            const dt = document.createElement('dt');
-            const dd = document.createElement('dd');
-            dt.textContent = label;
-            dd.textContent = value;
-            details.append(dt, dd);
-          });
-        }
+    if (isDelete) {
+      deleteForm.setAttribute("action", trigger.dataset.deleteUrl);
+    } else {
+      deleteForm.removeAttribute("action");
+      const fields = [
+        ["Deskripsi", row.dataset.description || "Tidak ada deskripsi"],
+        [
+          "Kategori",
+          "Tanggal",
+          "Waktu",
+          "Lokasi",
+          "Kuota",
+          "Peserta",
+          "Panitia",
+          "Tugas",
+          "Status",
+        ].map((label) => [
+          label,
+          row.querySelector(`[data-label="${label}"]`).textContent.trim(),
+        ]),
+      ];
+      fields.forEach(([label, value]) => {
+        const dt = document.createElement("dt");
+        const dd = document.createElement("dd");
+        dt.textContent = label;
+        dd.textContent = value;
+        details.append(dt, dd);
+      });
+    }
 
-        modal.classList.add('is-open');
-        modal.setAttribute('aria-hidden', 'false');
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
 
-        list.inert = true;
-        document.body.classList.add('event-modal-open');
+    list.inert = true;
+    document.body.classList.add("event-modal-open");
 
-        cancel.focus();
-    };
+    cancel.focus();
+  };
 
-    const closeModal = () => {
+  const closeModal = () => {
+    modal.classList.remove("is-open");
 
-        modal.classList.remove('is-open');
+    list.inert = false;
+    previousFocus?.focus();
 
-        list.inert = false;
-        previousFocus?.focus();
+    modal.setAttribute("aria-hidden", "true");
 
-        modal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove("event-modal-open");
 
-        document.body.classList.remove('event-modal-open');
+    deleteForm.removeAttribute("action");
+    confirmButton.disabled = true;
 
-        deleteForm.removeAttribute('action');
-        confirmButton.disabled = true;
+    previousFocus = null;
+  };
 
-        previousFocus = null;
-    };
+  tbody.addEventListener("click", (event) => {
+    const trigger = event.target.closest("button[data-action]");
 
-    tbody.addEventListener('click', event => {
+    if (!trigger || !tbody.contains(trigger)) return;
 
-        const trigger = event.target.closest('button[data-action]');
+    const row = trigger.closest("[data-event-row]");
 
-        if (!trigger || !tbody.contains(trigger)) return;
+    if (!row || !["detail", "delete"].includes(trigger.dataset.action)) return;
 
-        const row = trigger.closest('[data-event-row]');
+    openModal(trigger, row);
+  });
 
-        if (!row || 
-            !['detail', 'delete'].includes(trigger.dataset.action)
-        ) return;
+  modal.addEventListener("click", (event) => {
+    if (event.target === modal || event.target.closest("[data-close-modal]")) {
+      closeModal();
+    }
+  });
 
-        openModal(trigger, row);
-    });
+  document.addEventListener("keydown", (event) => {
+    if (!modal.classList.contains("is-open")) return;
 
-    modal.addEventListener('click', event => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeModal();
+    }
 
-        if (
-            event.target === modal ||
-            event.target.closest('[data-close-modal]')
-        ) {
-            closeModal();
-        }
-    });
+    if (event.key === "Tab") {
+      const focusable = [
+        ...dialog.querySelectorAll("button:not([disabled])"),
+      ].filter((button) => !button.closest("[hidden]"));
 
-    document.addEventListener('keydown', event => {
+      const first = focusable[0];
+      const last = focusable.at(-1);
 
-        if (!modal.classList.contains('is-open')) return;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  });
 
-        if (event.key === 'Escape') {
-            event.preventDefault();
-            closeModal();
-        }
+  deleteForm.addEventListener("submit", (event) => {
+    const action = deleteForm.getAttribute("action") || "";
 
-        if (event.key === 'Tab') {
+    if (
+      !modal.classList.contains("is-open") ||
+      deleteForm.hidden ||
+      !/^\/event\/\d+\/delete$/.test(action)
+    ) {
+      event.preventDefault();
+      return;
+    }
 
-            const focusable = [
-                ...dialog.querySelectorAll('button:not([disabled])')
-            ].filter(button => !button.closest('[hidden]'));
+    confirmButton.disabled = true;
+    confirmButton.textContent = "Menghapus...";
+  });
+};
 
-            const first = focusable[0];
-            const last = focusable.at(-1);
+// Regex untuk validasi formulir Event
+const titlePattern = /^(?=.*[\p{L}\p{N}])[^<>\u0000-\u001f\u007f]{1,150}$/u;
 
-            if (event.shiftKey && document.activeElement === first) {
+const locationPattern = /^(?=.*[\p{L}\p{N}])[^<>\u0000-\u001f\u007f]{1,255}$/u;
 
-                event.preventDefault();
-                last.focus();
+const descriptionPattern =
+  /^[^\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]*$/u;
 
-            } else if (
-                !event.shiftKey &&
-                document.activeElement === last
-            ) {
+const datePattern = /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/;
 
-                event.preventDefault();
-                first.focus();
-            }
-        }
-    });
+const isRealDate = (value) => {
+  if (!datePattern.test(value) || Number(value.slice(0, 4)) < 1000)
+    return false;
 
-    deleteForm.addEventListener('submit', event => {
+  const date = new Date(`${value}T00:00:00Z`);
 
-        const action = deleteForm.getAttribute('action') || '';
+  return (
+    !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
+  );
+};
 
-        if (
-            !modal.classList.contains('is-open') ||
-            deleteForm.hidden ||
-            !/^\/event\/\d+\/delete$/.test(action)
-        ) {
+const rules = {
+  judul: {
+    test: (value) => titlePattern.test(value) && value.length <= 150,
+    message:
+      "Judul wajib berisi huruf atau angka, maksimal 150 karakter, tanpa < atau >.",
+  },
 
-            event.preventDefault();
-            return;
-        }
+  deskripsi: {
+    test: (value) => descriptionPattern.test(value) && value.length <= 16000,
+    message:
+      "Deskripsi maksimal 16.000 karakter dan tidak boleh berisi karakter kontrol.",
+  },
 
-        confirmButton.disabled = true;
-        confirmButton.textContent = 'Menghapus...';
-    });
+  kategori: {
+    test: (value) => /^(Akademik|Non-Akademik)$/.test(value),
+    message: "Pilih kategori yang valid.",
+  },
+
+  tanggal: {
+    test: isRealDate,
+    message: "Masukkan tanggal kalender yang valid.",
+  },
+
+  waktu: {
+    test: (value) => /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value),
+    message: "Masukkan waktu yang valid.",
+  },
+
+  lokasi: {
+    test: (value) => locationPattern.test(value) && value.length <= 255,
+    message:
+      "Lokasi wajib berisi huruf atau angka, maksimal 255 karakter, tanpa < atau >.",
+  },
+
+  kuota: {
+    test: (value) =>
+      /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 4294967295,
+    message:
+      "Kuota harus berupa bilangan bulat positif dan maksimal 4.294.967.295.",
+  },
+
+  status: {
+    test: (value) => /^(dibuka|ditutup|selesai)$/.test(value),
+    message: "Pilih status yang valid.",
+  },
+};
+
+const initEventForm = () => {
+  const form = document.querySelector("#event-form");
+
+  if (!form) return;
+  const summary = document.querySelector("#event-form-summary");
+  const fields = Object.keys(rules).map((name) =>
+    form.elements.namedItem(name),
+  );
+
+  let submitted = false;
+  const validateField = (field) => {
+    const { name, value } = field;
+    const rule = rules[name];
+    const valid = rule.test(value.trim()) && !field.validity.badInput;
+    const error = document.querySelector(`#error-${name}`);
+
+    field.classList.toggle("is-valid", valid);
+    field.classList.toggle("is-invalid", !valid);
+    field.setAttribute("aria-invalid", String(!valid));
+
+    error.textContent = valid ? "" : rule.message;
+
+    return valid;
+  };
+
+  const handleFieldChange = (event) => {
+    const field = event.target;
+    if (!fields.includes(field)) return;
+    validateField(field);
+    if (submitted) {
+      const invalidCount = fields.filter((item) =>
+        item.classList.contains("is-invalid"),
+      ).length;
+
+      summary.textContent = invalidCount
+        ? `Periksa kembali ${invalidCount} kolom yang belum valid.`
+        : "Semua kolom valid. Event siap disimpan.";
+
+      summary.classList.toggle("has-error", invalidCount > 0);
+    }
+  };
+
+  form.addEventListener("input", handleFieldChange);
+  form.addEventListener("change", handleFieldChange);
+  form.addEventListener("submit", (event) => {
+    submitted = true;
+
+    const invalidFields = fields.filter((field) => !validateField(field));
+
+    if (invalidFields.length) {
+      event.preventDefault();
+      summary.textContent = `Periksa kembali ${invalidFields.length} kolom yang belum valid.`;
+      summary.classList.add("has-error");
+      invalidFields[0].focus();
+
+      return;
+    }
+
+    summary.textContent = "Menyimpan event...";
+    summary.classList.remove("has-error");
+  });
+
+  form.noValidate = true;
 };
 
 initEventList();
+initEventForm();
