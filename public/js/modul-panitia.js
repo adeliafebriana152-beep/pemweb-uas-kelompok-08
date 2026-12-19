@@ -138,3 +138,33 @@ if (validationForm) {
         }
     });
 }
+
+/* =========================================
+   FITUR 4: LIVE SEARCH PANITIA
+========================================= */
+
+const searchInput = document.getElementById('searchPanitia');
+const noSearchResult = document.getElementById('noSearchResult');
+
+if (searchInput) {
+    searchInput.addEventListener('input', function () {
+        const keyword = searchInput.value.toLowerCase();
+        const rows = document.querySelectorAll('[data-panitia-row]');
+
+        let jumlahTampil = 0;
+
+        rows.forEach(function (row) {
+            const data = row.textContent.toLowerCase();
+
+            if (data.includes(keyword)) {
+                row.style.display = '';
+                jumlahTampil++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        noSearchResult.style.display =
+            jumlahTampil === 0 ? 'block' : 'none';
+    });
+}
