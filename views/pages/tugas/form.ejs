@@ -1,4 +1,6 @@
 <%- include('../../partials/header') %>
+<link rel="stylesheet" href="/css/tugas.css">
+<script src="/js/tugas.js" defer></script>
 <%- include('../../partials/nav', { active: 'task' }) %>
 
 <h1><%= title %></h1>
@@ -9,45 +11,51 @@
   </ul></div>
 <% } %>
 
-<form method="POST" action="<%= action %>" class="form">
-  <label>Nama Tugas</label>
-  <input type="text" name="nama_task" maxlength="150" value="<%= task.nama_task || '' %>" required>
+<form id="form-tugas" method="POST" action="<%= action %>" class="form">
+  <label for="nama_task">Nama Tugas</label>
+  <input type="text" id="nama_task" aria-describedby="error-nama_task" name="nama_task" maxlength="150" value="<%= task.nama_task || '' %>" required>
+  <small class="error-tugas" id="error-nama_task"></small>
 
-  <label>Divisi</label>
-  <input type="text" name="divisi" list="daftar-divisi" value="<%= task.divisi || '' %>" required>
+  <label for="divisi">Divisi</label>
+  <input type="text" id="divisi" aria-describedby="error-divisi" name="divisi" list="daftar-divisi" value="<%= task.divisi || '' %>" required>
   <datalist id="daftar-divisi">
     <% divisiOptions.forEach(d => { %><option value="<%= d %>"><% }) %>
   </datalist>
+  <small class="error-tugas" id="error-divisi"></small>
 
   <div class="row">
     <div>
-      <label>Prioritas</label>
-      <select name="prioritas" required>
+      <label for="prioritas">Prioritas</label>
+      <select id="prioritas" aria-describedby="error-prioritas" name="prioritas" required>
         <% PRIORITAS.forEach(p => { %>
           <option value="<%= p %>" <%= task.prioritas === p ? 'selected' : '' %>><%= p.charAt(0).toUpperCase() + p.slice(1) %></option>
         <% }) %>
       </select>
+      <small class="error-tugas" id="error-prioritas"></small>
     </div>
     <div>
-      <label>Status Tugas</label>
-      <select name="status_task" required>
+      <label for="status_task">Status Tugas</label>
+      <select id="status_task" aria-describedby="error-status_task" name="status_task" required>
       <% STATUS_TASK.forEach(s => { %>
     <option value="<%= s %>" <%= task.status_task === s ? 'selected' : '' %>><%= s %></option>
     <% }) %>
     </select>
+      <small class="error-tugas" id="error-status_task"></small>
     </div>
   </div>
 
-  <label>Tanggal Deadline</label>
-  <input type="date" name="tgl_deadline" value="<%= task.tgl_deadline ? String(task.tgl_deadline).slice(0, 10) : '' %>" required>
+  <label for="tgl_deadline">Tanggal Deadline</label>
+  <input type="date" id="tgl_deadline" aria-describedby="error-tgl_deadline" name="tgl_deadline" value="<%= task.tgl_deadline ? String(task.tgl_deadline).slice(0, 10) : '' %>" required>
+  <small class="error-tugas" id="error-tgl_deadline"></small>
 
-  <label>Penanggung Jawab (opsional)</label>
-  <select name="panitia_id">
+  <label for="panitia_id">Penanggung Jawab</label>
+  <select id="panitia_id" aria-describedby="error-panitia_id" name="panitia_id">
     <option value="">Belum ditentukan</option>
     <% panitiaList.forEach(p => { %>
       <option value="<%= p.id %>" <%= String(task.panitia_id) === String(p.id) ? 'selected' : '' %>><%= p.nama %> (<%= p.divisi %>)</option>
     <% }) %>
   </select>
+  <small class="error-tugas" id="error-panitia_id"></small>
 
   <div class="form-actions">
     <button type="submit" class="btn btn-primary">Simpan</button>
