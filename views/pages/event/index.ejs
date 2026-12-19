@@ -1,9 +1,9 @@
 
 <%- include('../../partials/header') %>
 
-<section id="event-list" class="event-module"></section>
+<section id="event-list" class="event-module">
 
-    <div class="top-bar">
+    <div class="top-bar event-heading">
         <div>
             <h1>Daftar Event</h1>
             <p>Kelola jadwal, peserta, panitia, dan tugas event.</p>
@@ -20,20 +20,20 @@
         deleted: 'Event berhasil dihapus.'
     }; %>
 
-<% if (Object.hasOwn(notices, msg)) { %>
+    <% if (Object.hasOwn(notices, msg)) { %>
         <div class="alert success" role="status">
             <%= notices[msg] %>
         </div>
     <% } %>
 
 
-<!-- FILTER EVENT -->
+<!--FILTER EVENT -->
 <form id="event-filter" 
       class="filter event-filter"
       method="GET"
       action="/event"
 >
-    <div class="filter-search">
+    <div class="event-filter-search">
         <label for="event-search">Cari Event:</label>
 
     <input
@@ -174,15 +174,12 @@
                                     Edit
                                 </a>
 
-                                <form
-                                    method="POST"
-                                    action="/event/<%= e.id %>/delete"
-                                    onsubmit="return confirm('Hapus event ini? Peserta, panitia, dan tugasnya akan kehilangan event (event_id menjadi NULL).')"
-                                >
-                                    <button type="submit" class="btn btn-sm btn-danger">
-                                        Hapus
-                                    </button>
-                                </form>
+                                 <button type="button"
+                                    data-action="delete"
+                                    data-delete-url="/event/<%= e.id %>/delete"
+                                    class="btn btn-sm btn-danger">
+                                    Hapus
+                                 </button>
 
                             </div>
 
@@ -207,6 +204,60 @@
     </div>
 
 </section>
+
+
+<div id="event-modal" class="event-modal" aria-hidden="true">
+
+    <section class="event-dialog"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="event-modal-title"
+             aria-describedby="event-modal-message"
+             tabindex="-1">
+
+        <div class="event-dialog-header">
+            <h2 id="event-modal-title"></h2>
+
+            <button type="button"
+                    class="event-dialog-close"
+                    data-close-modal
+                    aria-label="Tutup dialog">
+                &times;
+            </button>
+        </div>
+
+        <p id="event-modal-message"></p>
+
+        <div class="event-dialog-actions">
+
+            <button type="button"
+                    id="event-modal-cancel"
+                    class="btn"
+                    data-close-modal>
+                Batal
+            </button>
+
+            <form id="event-delete-form" method="POST" hidden>
+
+                <button type="submit"
+                        id="event-confirm-delete"
+                        class="btn btn-danger"
+                        disabled>
+                    Ya, hapus event
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
+</div>
+
+<noscript>
+    <p class="alert error">
+        Aktifkan JavaScript untuk menggunakan konfirmasi hapus.
+    </p>
+</noscript>
 
 <script type="module" src="/js/modul-event.js"></script>
 
