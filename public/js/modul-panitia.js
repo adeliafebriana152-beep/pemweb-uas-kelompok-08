@@ -19,14 +19,26 @@ function closeModal() {
     selectedForm = null;
 }
 
-const deleteForms = document.querySelectorAll('[data-delete-form]');
+/* =========================================
+   FITUR 2: EVENT DELEGATION
+========================================= */
 
-deleteForms.forEach(function (form) {
-    form.addEventListener('submit', function (event) {
+const tableBody = document.querySelector('.table-wrap tbody');
+
+if (tableBody) {
+    tableBody.addEventListener('click', function (event) {
+        const deleteButton = event.target.closest('[data-delete-button]');
+
+        if (!deleteButton) return;
+
+        const form = deleteButton.closest('[data-delete-form]');
+
+        if (form) {
         event.preventDefault();
         openModal(form);
+        }
     });
-});
+}
 
 cancelButton.addEventListener('click', function () {
     closeModal();
