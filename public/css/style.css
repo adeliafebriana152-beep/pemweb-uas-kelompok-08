@@ -1186,10 +1186,9 @@ body.event-modal-open {
     .event-module .event-preview {
         position: static;
     }
-/* CSS-PANITIA-EMILIA */
 }
-   FITUR 1: CUSTOM MODAL PANITIA
 
+/* CSS-PANITIA-EMILIA */
 .panitia-modal {
     display: none;
     position: fixed;
@@ -1232,9 +1231,6 @@ body.event-modal-open {
     margin-top: 25px;
 }
 
-/* =========================================
-   FITUR 3: VALIDASI FORM REAL-TIME PANITIA
-
 .input-valid {
     border: 2px solid #28a745 !important;
 }
@@ -1251,9 +1247,6 @@ body.event-modal-open {
     margin-bottom: 10px;
 }
 
-/* =========================================
-   FITUR 4: LIVE SEARCH PANITIA
-
 .search-box {
     margin-bottom: 20px;
 }
@@ -1266,6 +1259,7 @@ body.event-modal-open {
     border-radius: 6px;
     font-size: 14px;
 }
+
 /* CSS-PESERTA-SISILIA */
 .form input.is-valid,
 .filter input.is-valid {
@@ -1353,6 +1347,7 @@ body.event-modal-open {
 .toast.is-visible {
     opacity: 1;
     transform: translateY(0);
+}
 
 /* tambahan css tugas */
 #form-tugas .valid {
