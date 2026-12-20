@@ -830,9 +830,7 @@ tbody tr:last-child td {
         padding: 14px;
     }
 }
-/* =========================================
-   MILESTONE 1 - MODAL, TOAST & VALIDASI
-========================================= */
+/* CSS-PESERTA-SISILIA */
 .form input.is-valid,
 .filter input.is-valid {
     border-color: #207548;
@@ -919,4 +917,62 @@ tbody tr:last-child td {
 .toast.is-visible {
     opacity: 1;
     transform: translateY(0);
+
+/* tambahan css tugas */
+#form-tugas .valid {
+  border-color: #16834d;
+}
+
+#form-tugas .invalid {
+  border-color: #c52b35;
+}
+
+.error-tugas {
+  display: block;
+  color: #b4232d;
+  margin-top: 4px;
+}
+
+.error-tugas:empty, .toast-tugas.tersembunyi {
+  display: none;
+}
+
+.toast-tugas {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  max-width: calc(100% - 32px);
+  z-index: 10;
+  box-shadow: 0 4px 14px #183a5c24;
+}
+
+#modal-hapus {
+  margin: auto;
+  padding: 0;
+  width: min(380px, 90%);
+  border: none;
+  border-radius: 10px;
+  color: var(--navy);
+}
+
+#modal-hapus.aktif::backdrop {
+  background: rgba(15, 32, 50, 0.5);
+}
+
+#modal-hapus .isi-modal {
+  padding: 24px;
+  overflow-wrap: anywhere;
+}
+
+#modal-hapus h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+
+#modal-hapus .form-actions {
+  justify-content: flex-end;
+}
+
+#modal-hapus:not(.aktif) {
+  display: none;
 }
