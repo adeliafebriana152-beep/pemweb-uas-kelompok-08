@@ -829,11 +829,9 @@ tbody tr:last-child td {
     .form {
         padding: 14px;
     }
-
+/* CSS-PANITIA-EMILIA */
 }
-/* =========================================
    FITUR 1: CUSTOM MODAL PANITIA
-========================================= */
 
 .panitia-modal {
     display: none;
@@ -879,7 +877,6 @@ tbody tr:last-child td {
 
 /* =========================================
    FITUR 3: VALIDASI FORM REAL-TIME PANITIA
-========================================= */
 
 .input-valid {
     border: 2px solid #28a745 !important;
@@ -899,7 +896,6 @@ tbody tr:last-child td {
 
 /* =========================================
    FITUR 4: LIVE SEARCH PANITIA
-========================================= */
 
 .search-box {
     margin-bottom: 20px;
@@ -912,4 +908,150 @@ tbody tr:last-child td {
     border: 1px solid #ccc;
     border-radius: 6px;
     font-size: 14px;
+}
+/* CSS-PESERTA-SISILIA */
+.form input.is-valid,
+.filter input.is-valid {
+    border-color: #207548;
+    box-shadow: 0 0 0 3px rgba(32, 117, 72, 0.14);
+}
+
+.form input.is-invalid,
+.filter input.is-invalid {
+    border-color: #C0392B;
+    box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.14);
+}
+
+.error-msg {
+    display: block;
+    min-height: 18px;
+    margin-top: 4px;
+    color: #A93226;
+    font-size: 12px;
+}
+
+.modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(24, 58, 92, 0.55);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 999;
+}
+
+.modal-backdrop.is-open {
+    display: flex;
+}
+
+.modal-box {
+    width: 100%;
+    max-width: 440px;
+    padding: 20px;
+    border-radius: 10px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    box-shadow: 0 12px 30px rgba(24, 58, 92, 0.2);
+}
+
+.modal-box h3 {
+    margin: 0 0 8px;
+    color: var(--navy);
+    font-size: 18px;
+}
+
+.modal-box p {
+    margin: 0;
+    color: var(--text);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.toast {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    max-width: 360px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: var(--navy);
+    color: var(--white);
+    font-size: 13px;
+    box-shadow: 0 8px 20px rgba(24, 58, 92, 0.22);
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 1000;
+}
+
+.toast.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+
+/* tambahan css tugas */
+#form-tugas .valid {
+  border-color: #16834d;
+}
+
+#form-tugas .invalid {
+  border-color: #c52b35;
+}
+
+.error-tugas {
+  display: block;
+  color: #b4232d;
+  margin-top: 4px;
+}
+
+.error-tugas:empty, .toast-tugas.tersembunyi {
+  display: none;
+}
+
+.toast-tugas {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  max-width: calc(100% - 32px);
+  z-index: 10;
+  box-shadow: 0 4px 14px #183a5c24;
+}
+
+#modal-hapus {
+  margin: auto;
+  padding: 0;
+  width: min(380px, 90%);
+  border: none;
+  border-radius: 10px;
+  color: var(--navy);
+}
+
+#modal-hapus.aktif::backdrop {
+  background: rgba(15, 32, 50, 0.5);
+}
+
+#modal-hapus .isi-modal {
+  padding: 24px;
+  overflow-wrap: anywhere;
+}
+
+#modal-hapus h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+
+#modal-hapus .form-actions {
+  justify-content: flex-end;
+}
+
+#modal-hapus:not(.aktif) {
+  display: none;
 }
