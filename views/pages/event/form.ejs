@@ -1,7 +1,7 @@
 <%- include('../../partials/header') %>
 
 <section class="event-module">
-  <div class="event-module-heading event-form-heading">
+  <div class="event-heading event-form-heading">
     <a href="/event" class="back-link">&larr; Semua Event</a>
     <h1><%= title %></h1>
     <p>Lengkapi informasi event sebelum menyimpan.</p>
@@ -15,8 +15,10 @@
     </div>
   <% } %>
 
+  <div class="event-form-layout">
+
   <form id="event-form"
-        methid="POST"
+        method="POST"
         action="<%= action %>"
         class="form event-form">
 
@@ -187,6 +189,40 @@
         </div>
 
     </form>
+    <aside class="event-preview"
+       aria-labelledby="event-preview-heading">
+
+    <h2 id="event-preview-heading">Pratinjau Event</h2>
+
+    <span id="preview-status" class="badge badge-dibuka">
+        Dibuka
+    </span>
+
+    <h3 id="preview-judul">Judul event</h3>
+
+    <p id="preview-deskripsi">
+        Deskripsi event belum diisi.
+    </p>
+
+    <dl class="event-details">
+
+        <dt>Kategori</dt>
+        <dd id="preview-kategori">-</dd>
+
+        <dt>Tanggal</dt>
+        <dd id="preview-tanggal">-</dd>
+
+        <dt>Waktu</dt>
+        <dd id="preview-waktu">-</dd>
+
+        <dt>Lokasi</dt>
+        <dd id="preview-lokasi">-</dd>
+
+        <dt>Kuota</dt>
+        <dd id="preview-kuota">-</dd>
+    </dl>
+</aside>
+</div>
 
 </section>
 

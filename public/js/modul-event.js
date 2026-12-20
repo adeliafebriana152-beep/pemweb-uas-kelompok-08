@@ -4,9 +4,9 @@ const initEventList = () => {
   if (!list) return;
 
   const tbody = list.querySelector("#event-table-body");
-  const filter = list.querySelector("#event-search");
-  const search = list.querySelector("#event-search-form");
-  const status = list.querySelector("#event-status-filter");
+  const filter = list.querySelector("#event-filter");
+  const search = list.querySelector("#event-search");
+  const status = list.querySelector("#event-status");
   const count = list.querySelector("#event-count");
   const empty = list.querySelector("#event-empty");
   const tableWarp = list.querySelector("#event-table-wrap");
@@ -63,7 +63,7 @@ const initEventList = () => {
 
   filterEvents();
 
-  count.textContent = `Menampilkan ${rows.length} event`;
+  count.textContent = `Menampilkan ${tbody.querySelectorAll("[data-event-row]").length} event`;
 
   const modal = document.querySelector("#event-modal");
   const dialog = modal.querySelector('[role="dialog"]');
@@ -97,7 +97,7 @@ const initEventList = () => {
 
     details.hidden = isDelete;
     deleteForm.hidden = !isDelete;
-    confirmButton.hidden = !isDelete;
+    confirmButton.disabled = !isDelete;
 
     cancel.textContent = isDelete ? "Batal" : "Tutup";
 
@@ -107,7 +107,7 @@ const initEventList = () => {
       deleteForm.removeAttribute("action");
       const fields = [
         ["Deskripsi", row.dataset.description || "Tidak ada deskripsi"],
-        [
+        ...[
           "Kategori",
           "Tanggal",
           "Waktu",
@@ -310,10 +310,75 @@ const initEventForm = () => {
     return valid;
   };
 
+  const updatePreview = () => {
+    const values = Object.fromEntries(
+        fields.map(({ name, value }) =>
+            [name, value.trim()]
+        )
+    );
+    const setPreview = (name, value) => {
+        document.querySelector(`#preview-${name}`)
+            .textContent = value;
+    };
+
+    setPreview(
+        'judul',
+        values.judul || 'Judul event'
+    );
+    setPreview(
+        'deskripsi',
+        values.deskripsi || 'Deskripsi event belum diisi.'
+    );
+    setPreview(
+        'kategori',
+        values.kategori || '-'
+    );
+    setPreview(
+        'tanggal',
+        isRealDate(values.tanggal)
+            ? new Intl.DateTimeFormat('id-ID', {
+                dateStyle: 'medium',
+                timeZone: 'UTC'
+            }).format(new Date(`${values.tanggal}T00:00:00Z`))
+            : '-'
+    );
+    setPreview(
+        'waktu',
+        values.waktu || '-'
+    );
+    setPreview(
+        'lokasi',
+        values.lokasi || '-'
+    );
+    setPreview(
+        'kuota',
+        rules.kuota.test(values.kuota)
+            ? `${Number(values.kuota).toLocaleString('id-ID')} orang`
+            : '-'
+    );
+
+    const badge = document.querySelector('#preview-status');
+    const currentStatus = rules.status.test(values.status)
+        ? values.status
+        : '';
+    badge.textContent = currentStatus
+        ? currentStatus.charAt(0).toUpperCase() + currentStatus.slice(1)
+        : '-';
+    badge.classList.remove(
+        'badge-dibuka',
+        'badge-ditutup',
+        'badge-selesai'
+    );
+    if (currentStatus) {
+        badge.classList.add(`badge-${currentStatus}`);
+    }
+};
+
   const handleFieldChange = (event) => {
     const field = event.target;
     if (!fields.includes(field)) return;
     validateField(field);
+    updatePreview();
     if (submitted) {
       const invalidCount = fields.filter((item) =>
         item.classList.contains("is-invalid"),
@@ -348,6 +413,7 @@ const initEventForm = () => {
   });
 
   form.noValidate = true;
+  updatePreview();
 };
 
 initEventList();
