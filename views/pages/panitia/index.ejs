@@ -10,11 +10,19 @@
 <% if (msg === 'updated') { %><div class="alert success">Panitia berhasil diperbarui.</div><% } %>
 <% if (msg === 'deleted') { %><div class="alert success">Panitia berhasil dihapus.</div><% } %>
 
-<form method="GET" action="<%= base %>" class="filter">
-  <input type="text" name="q" placeholder="Cari nama atau NIM..." value="<%= q %>">
-  <button type="submit" class="btn">Cari</button>
-  <a href="<%= base %>" class="btn">Reset</a>
-</form>
+<!-- FITUR 4: LIVE SEARCH -->
+<div class="filter">
+  <input
+    type="text"
+    id="searchPanitia"
+    placeholder="Cari nama, NIM, divisi, atau jabatan..."
+  >
+  <button type="button" class="btn" id="resetSearch">Reset</button>
+</div>
+
+<p id="noSearchResult" style="display: none;">
+  Data Panitia tidak ditemukan.
+</p>
 
 <% if (panitia.length === 0) { %>
   <div class="empty">Belum ada panitia</div>
@@ -26,7 +34,7 @@
       </thead>
       <tbody>
         <% panitia.forEach((p, i) => { %>
-          <tr>
+          <tr data-panitia-row>
             <td><%= i + 1 %></td>
             <td><%= p.nama %></td>
             <td><%= p.nim %></td>
@@ -35,9 +43,9 @@
             <td><%= p.jenis_kelamin %></td>
             <td class="aksi">
               <a href="<%= base %>/<%= p.id %>/edit" class="btn btn-sm">Edit</a>
-              <form method="POST" action="<%= base %>/<%= p.id %>/delete" onsubmit="return confirm('Hapus panitia ini?')">
-                <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
-              </form>
+            <form method="POST" action="<%= base %>/<%= p.id %>/delete" data-delete-form>
+              <button type="submit" class="btn btn-sm btn-danger" data-delete-button>Hapus</button>
+            </form>
             </td>
           </tr>
         <% }) %>
@@ -45,5 +53,34 @@
     </table>
   </div>
 <% } %>
+
+<!-- FITUR 1: CUSTOM MODAL -->
+<div id="panitiaModal" class="panitia-modal" aria-hidden="true">
+
+    <div class="panitia-modal-content">
+
+        <h3>Konfirmasi Hapus</h3>
+
+        <p>
+            Apakah kamu yakin ingin menghapus data panitia ini?
+        </p>
+
+        <div class="panitia-modal-actions">
+
+            <button type="button" id="modalCancel" class="btn">
+                Batal
+            </button>
+
+            <button type="button" id="modalConfirm" class="btn btn-danger">
+                Ya, Hapus
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="/js/modul-panitia.js" defer></script>
 
 <%- include('../../partials/footer') %>

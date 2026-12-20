@@ -1,68 +1,113 @@
 
 <%- include('../../partials/header') %>
 
-<div class="top-bar">
-    <h1>Daftar Event</h1>
-    <a href="/event/create" class="btn btn-primary">
-        + Tambah Event
-    </a>
+<section id="event-list" class="event-module">
+
+    <div class="top-bar event-heading">
+        <div>
+            <h1>Daftar Event</h1>
+            <p>Kelola jadwal, peserta, panitia, dan tugas event.</p>
+        </div>
+
+        <a href="/event/create" class="btn btn-primary">
+             + Tambah Event
+        </a>
+    </div> 
+
+     <% const notices = {
+        created: 'Event berhasil ditambahkan.',
+        updated: 'Event berhasil diperbarui.',
+        deleted: 'Event berhasil dihapus.'
+    }; %>
+
+    <% if (Object.hasOwn(notices, msg)) { %>
+        <div class="alert success" role="status">
+            <%= notices[msg] %>
+        </div>
+    <% } %>
+
+<div class="event-summary">
+    <div class="event-stat">
+        <span>
+            <%= q || status ? 'Event dimuat' : 'Total Event' %>
+        </span>
+        <strong><%= events.length %></strong>
+    </div>
+
+    <% ['dibuka', 'ditutup', 'selesai'].forEach(s => { %>
+
+        <div class="event-stat">
+            <span>
+                <%= s.charAt(0).toUpperCase() + s.slice(1) %>
+            </span>
+            <strong>
+                <%= events.filter(e => e.status === s).length %>
+            </strong>
+        </div>
+    <% }) %>
 </div>
 
-<% if (msg === 'created') { %>
-    <div class="alert success">Event berhasil ditambahkan.</div>
+<% if (q || status) { %>
+    <p class="event-filter-note">
+        Daftar ini sudah dibatasi oleh filter awal dari server.
+        Live search bekerja pada data yang dimuat.
+        <a href="/event">Muat semua event</a>.
+    </p>
 <% } %>
 
-<% if (msg === 'updated') { %>
-    <div class="alert success">Event berhasil diperbarui.</div>
-<% } %>
-
-<% if (msg === 'deleted') { %>
-    <div class="alert success">Event berhasil dihapus.</div>
-<% } %>
-
-
-<!-- FILTER EVENT -->
-<form method="GET" action="/event" class="filter">
+<!--FILTER EVENT -->
+<form id="event-filter" 
+      class="filter event-filter"
+      method="GET"
+      action="/event"
+>
+    <div class="event-filter-search">
+        <label for="event-search">Cari Event:</label>
 
     <input
-        type="text"
+        type="search"
+        id="event-search"
         name="q"
-        placeholder="Cari judul event..."
+        placeholder="Judul, kategori, atau lokasi..."
         value="<%= q %>"
+        autocomplete="off"
     >
+    </div>
 
-    <select name="status">
+    <div class="event-filter-status">
+        <label for="event-status">Status:</label>
+
+    <select id="event-status" name="status">
         <option value="">Semua Status</option>
 
-        <option value="dibuka" <%= status === 'dibuka' ? 'selected' : '' %>>
-            Dibuka
-        </option>
-
-        <option value="ditutup" <%= status === 'ditutup' ? 'selected' : '' %>>
-            Ditutup
-        </option>
-
-        <option value="selesai" <%= status === 'selesai' ? 'selected' : '' %>>
-            Selesai
-        </option>
+        <% ['dibuka', 'ditutup', 'selesai'].forEach(s => { %>
+                <option value="<%= s %>" <%= status === s ? 'selected' : '' %>>
+                    <%= s.charAt(0).toUpperCase() + s.slice(1) %>
+                </option>
+        <% }) %>
     </select>
+</div>
 
     <button type="submit" class="btn">Cari</button>
-    <a href="/event" class="btn">Reset</a>
-
+    <button type="reset" class="btn">Reset</button>
+    <noscript>
+        <a href="/event" class="btn">Muat semua event</a>
+    </noscript>
 </form>
 
 
 <!-- DAFTAR EVENT -->
-<% if (events.length === 0) { %>
+<div class="event-results">
+        <p id="event-count" role="status" aria-live="polite">
+            Menampilkan <%= events.length %> dari <%= events.length %> event
+        </p>
+    </div>
 
-    <div class="empty">Belum ada event</div>
+    <div id="event-table-wrap"
+         class="table-wrap"
+        <%= events.length === 0 ? 'hidden' : '' %>>
 
-<% } else { %>
-
-    <div class="table-wrap">
-
-        <table>
+        <table class="event-table">
 
             <thead>
                 <tr>
@@ -81,17 +126,19 @@
                 </tr>
             </thead>
 
-            <tbody>
+            <tbody id="event-table-body">
 
                 <% events.forEach((e, i) => { %>
 
-                    <tr>
+                    <tr data-event-row
+                        data-status="<%= e.status %>"
+                        data-description="<%= e.deskripsi || '' %>">
 
                         <td data-label="No">
                             <%= i + 1 %>
                         </td>
 
-                        <td data-label="Judul">
+                        <td data-label="Judul" class="event-name">
                             <%= e.judul %>
                         </td>
 
@@ -115,7 +162,7 @@
                             <%= e.kuota %>
                         </td>
 
-                        <td data-label="Jumlah Peserta">
+                        <td data-label="Peserta">
                             <a href="/event/<%= e.id %>/peserta">
                                 <%= e.jumlah_peserta %>
                             </a>
@@ -142,6 +189,11 @@
                         <td data-label="Aksi">
 
                             <div class="aksi">
+                                <button type="button"
+                                    data-action="detail"
+                                    class="btn btn-sm">
+                                    Detail
+                                 </button>
 
                                 <a href="/event/<%= e.id %>/peserta" class="btn btn-sm">
                                     Peserta
@@ -159,15 +211,12 @@
                                     Edit
                                 </a>
 
-                                <form
-                                    method="POST"
-                                    action="/event/<%= e.id %>/delete"
-                                    onsubmit="return confirm('Hapus event ini? Peserta, panitia, dan tugasnya akan kehilangan event (event_id menjadi NULL).')"
-                                >
-                                    <button type="submit" class="btn btn-sm btn-danger">
-                                        Hapus
-                                    </button>
-                                </form>
+                                 <button type="button"
+                                    data-action="delete"
+                                    data-delete-url="/event/<%= e.id %>/delete"
+                                    class="btn btn-sm btn-danger">
+                                    Hapus
+                                 </button>
 
                             </div>
 
@@ -183,6 +232,75 @@
 
     </div>
 
-<% } %>
+    <div id="event-empty"
+         class="empty"
+         <%= events.length ? 'hidden' : '' %>>
+
+        Belum ada event.
+
+    </div>
+
+</section>
+
+
+<div id="event-modal" class="event-modal" aria-hidden="true">
+
+    <section class="event-dialog"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="event-modal-title"
+             aria-describedby="event-modal-message"
+             tabindex="-1">
+
+        <div class="event-dialog-header">
+            <h2 id="event-modal-title"></h2>
+
+            <button type="button"
+                    class="event-dialog-close"
+                    data-close-modal
+                    aria-label="Tutup dialog">
+                &times;
+            </button>
+        </div>
+
+        <p id="event-modal-message">
+            <dl id="event-modal-details"
+                class="event-details"
+                hidden>
+            </dl>
+        </p>
+
+        <div class="event-dialog-actions">
+
+            <button type="button"
+                    id="event-modal-cancel"
+                    class="btn"
+                    data-close-modal>
+                Batal
+            </button>
+
+            <form id="event-delete-form" method="POST" hidden>
+
+                <button type="submit"
+                        id="event-confirm-delete"
+                        class="btn btn-danger"
+                        disabled>
+                    Ya, hapus event
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
+</div>
+
+<noscript>
+    <p class="alert error">
+        Aktifkan JavaScript untuk menggunakan konfirmasi hapus.
+    </p>
+</noscript>
+
+<script type="module" src="/js/modul-event.js"></script>
 
 <%- include('../../partials/footer') %>

@@ -9,18 +9,24 @@
   </ul></div>
 <% } %>
 
-<form method="POST" action="<%= action %>" class="form">
+<!-- FITUR 3: VALIDASI FORM -->
+<form method="POST" action="<%= action %>" class="form" data-validation-form>
+
   <label>Nama Lengkap</label>
   <input type="text" name="nama" maxlength="100" value="<%= panitia.nama || '' %>" required>
+  <small class="error-message" data-error="nama"></small>
 
   <label>NIM</label>
   <input type="text" name="nim" maxlength="20" value="<%= panitia.nim || '' %>" required>
+  <small class="error-message" data-error="nim"></small>
 
   <label>Divisi</label>
   <input type="text" name="divisi" value="<%= panitia.divisi || '' %>" required>
+  <small class="error-message" data-error="divisi"></small>
 
   <label>Jabatan</label>
   <input type="text" name="jabatan" value="<%= panitia.jabatan || '' %>" required>
+  <small class="error-message" data-error="jabatan"></small>
 
   <label>Jenis Kelamin</label>
   <select name="jenis_kelamin" required>
@@ -34,5 +40,7 @@
     <a href="<%= base %>" class="btn">Batal</a>
   </div>
 </form>
+
+<script src="/js/modul-panitia.js" defer></script>
 
 <%- include('../../partials/footer') %>

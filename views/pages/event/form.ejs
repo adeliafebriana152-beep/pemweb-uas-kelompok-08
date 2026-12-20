@@ -1,57 +1,231 @@
 <%- include('../../partials/header') %>
 
-<h1><%= title %></h1>
+<section class="event-module">
+  <div class="event-heading event-form-heading">
+    <a href="/event" class="back-link">&larr; Semua Event</a>
+    <h1><%= title %></h1>
+    <p>Lengkapi informasi event sebelum menyimpan.</p>
+  </div>
 
 <% if (errors.length > 0) { %>
-  <div class="alert error">
-    <ul>
-      <% errors.forEach(err => { %><li><%= err %></li><% }) %>
-    </ul>
-  </div>
-<% } %>
-
-<form method="POST" action="<%= action %>" class="form">
-  <label>Judul</label>
-  <input type="text" name="judul" maxlength="150" value="<%= event.judul || '' %>" required>
-
-  <label>Deskripsi</label>
-  <textarea name="deskripsi" rows="4"><%= event.deskripsi || '' %></textarea>
-
-  <label>Kategori</label>
-  <select name="kategori">
-    <% KATEGORI.forEach(k => { %>
-      <option value="<%= k %>" <%= event.kategori === k ? 'selected' : '' %>><%= k %></option>
-    <% }) %>
-  </select>
-
-  <div class="row">
-    <div>
-      <label>Tanggal</label>
-      <input type="date" name="tanggal" value="<%= event.tanggal ? String(event.tanggal).slice(0, 10) : '' %>" required>
+    <div class="alert error" role="alert">
+      <ul>
+        <% errors.forEach(err => { %><li><%= err %></li><% }) %>
+      </ul>
     </div>
-    <div>
-      <label>Waktu</label>
-      <input type="time" name="waktu" value="<%= event.waktu ? String(event.waktu).slice(0, 5) : '' %>" required>
+  <% } %>
+
+  <div class="event-form-layout">
+
+  <form id="event-form"
+        method="POST"
+        action="<%= action %>"
+        class="form event-form">
+
+    <div class="event-field">
+        <label for="event-judul">Judul</label>
+        <input type="text"
+               id="event-judul"
+               name="judul"
+               maxlength="150"
+               value="<%= event.judul || '' %>"
+               required
+               aria-describedby="error-judul">
+        
+        <p id="error-judul"
+            class="event-field-message"
+            aria-live="polite"></p>
     </div>
-  </div>
 
-  <label>Lokasi</label>
-  <input type="text" name="lokasi" value="<%= event.lokasi || '' %>" required>
+    <div class="event-field">
+        <label for="event-deskripsi">Deskripsi (Opsional)</label>
+        <textarea id="event-deskripsi"
+                  name="deskripsi"
+                  rows="4"
+                  maxlength="16000"
+                  aria-describedby="error-deskripsi"><%= event.deskripsi || '' %></textarea>
+        <p id="error-deskripsi"
+            class="event-field-message"
+            aria-live="polite"></p>
+    </div>
 
-  <label>Kuota</label>
-  <input type="number" name="kuota" min="1" value="<%= event.kuota || '' %>" required>
+    <div class="event-field">
+        <label for="event-kategori">Kategori</label>
+        <select id="event-kategori"
+                name="kategori"
+                required
+                aria-describedby="error-kategori">
+            <% KATEGORI.forEach(k => { %>
+                <option value="<%= k %>" <%= event.kategori === k ? 'selected' : '' %>>
+                    <%= k %>
+                </option>
+            <% }) %>
+        </select>
+        <p id="error-kategori"
+            class="event-field-message"
+            aria-live="polite"></p>
+    </div>
 
-  <label>Status</label>
-  <select name="status">
-    <% STATUS.forEach(s => { %>
-      <option value="<%= s %>" <%= event.status === s ? 'selected' : '' %>><%= s.charAt(0).toUpperCase() + s.slice(1) %></option>
-    <% }) %>
-  </select>
+       <div class="row">
 
-  <div class="form-actions">
-    <button type="submit" class="btn btn-primary">Simpan</button>
-    <a href="/event" class="btn">Batal</a>
-  </div>
-</form>
+            <div class="event-field">
+
+                <label for="event-tanggal">Tanggal</label>
+
+                <input id="event-tanggal"
+                       type="date"
+                       name="tanggal"
+                       min="1000-01-01"
+                       max="9999-12-31"
+                       value="<%= event.tanggal ? String(event.tanggal).slice(0, 10) : '' %>"
+                       required
+                       aria-describedby="error-tanggal">
+
+                <p id="error-tanggal"
+                   class="event-field-message"
+                   aria-live="polite"></p>
+
+            </div>
+
+            <div class="event-field">
+
+                <label for="event-waktu">Waktu</label>
+
+                <input id="event-waktu"
+                       type="time"
+                       name="waktu"
+                       value="<%= event.waktu ? String(event.waktu).slice(0, 5) : '' %>"
+                       required
+                       aria-describedby="error-waktu">
+
+                <p id="error-waktu"
+                   class="event-field-message"
+                   aria-live="polite"></p>
+            </div>
+
+        </div>
+
+        <div class="event-field">
+
+            <label for="event-lokasi">Lokasi</label>
+
+            <input id="event-lokasi"
+                   type="text"
+                   name="lokasi"
+                   maxlength="255"
+                   value="<%= event.lokasi || '' %>"
+                   required
+                   aria-describedby="error-lokasi">
+
+            <p id="error-lokasi"
+               class="event-field-message"
+               aria-live="polite"></p>
+
+        </div>
+
+        <div class="row">
+
+            <div class="event-field">
+
+                <label for="event-kuota">Kuota</label>
+
+                <input id="event-kuota"
+                       type="number"
+                       name="kuota"
+                       min="1"
+                       max="4294967295"
+                       step="1"
+                       value="<%= event.kuota || '' %>"
+                       required
+                       aria-describedby="error-kuota">
+
+                <p id="error-kuota"
+                   class="event-field-message"
+                   aria-live="polite"></p>
+
+            </div>
+
+            <div class="event-field">
+
+                <label for="event-form-status">Status</label>
+
+                <select id="event-form-status"
+                        name="status"
+                        required
+                        aria-describedby="error-status">
+
+                    <% STATUS.forEach(s => { %>
+
+                        <option value="<%= s %>"
+                            <%= event.status === s ? 'selected' : '' %>>
+                            <%= s.charAt(0).toUpperCase() + s.slice(1) %>
+                        </option>
+
+                    <% }) %>
+
+                </select>
+
+                <p id="error-status"
+                   class="event-field-message"
+                   aria-live="polite"></p>
+
+            </div>
+
+        </div>
+
+        <p id="event-form-summary"
+           class="event-form-summary"
+           role="status"
+           aria-live="polite"></p>
+
+        <div class="form-actions">
+
+            <button type="submit" class="btn btn-primary">
+                Simpan
+            </button>
+
+            <a href="/event" class="btn">Batal</a>
+
+        </div>
+
+    </form>
+    <aside class="event-preview"
+       aria-labelledby="event-preview-heading">
+
+    <h2 id="event-preview-heading">Pratinjau Event</h2>
+
+    <span id="preview-status" class="badge badge-dibuka">
+        Dibuka
+    </span>
+
+    <h3 id="preview-judul">Judul event</h3>
+
+    <p id="preview-deskripsi">
+        Deskripsi event belum diisi.
+    </p>
+
+    <dl class="event-details">
+
+        <dt>Kategori</dt>
+        <dd id="preview-kategori">-</dd>
+
+        <dt>Tanggal</dt>
+        <dd id="preview-tanggal">-</dd>
+
+        <dt>Waktu</dt>
+        <dd id="preview-waktu">-</dd>
+
+        <dt>Lokasi</dt>
+        <dd id="preview-lokasi">-</dd>
+
+        <dt>Kuota</dt>
+        <dd id="preview-kuota">-</dd>
+    </dl>
+</aside>
+</div>
+
+</section>
+
+<script type="module" src="/js/modul-event.js"></script>
 
 <%- include('../../partials/footer') %>
