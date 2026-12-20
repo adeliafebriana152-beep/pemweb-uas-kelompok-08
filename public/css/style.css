@@ -829,6 +829,363 @@ tbody tr:last-child td {
     .form {
         padding: 14px;
     }
+}
+
+/* CSS - FRONTEND EVENT - ADEL */
+
+/* Tampilan Daftar Event */
+
+.event-module [hidden] {
+    display: none !important;
+}
+.event-module .event-heading h1 {
+    font-size: clamp(22px, 3vw, 30px);
+    letter-spacing: -0.5px;
+}
+.event-module .event-heading p {
+    margin: 4px 0 0;
+    color: #62758a;
+    font-size: 14px;
+}
+.event-module .event-filter {
+    align-items: flex-end;
+    margin-bottom: 6px;
+}
+.event-module .event-filter-search {
+    flex: 1 1 240px;
+    min-width: 0;
+}
+.event-module .event-filter-status {
+    flex: 0 1 180px;
+}
+.event-module .event-filter label {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--navy);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.event-module .event-filter input,
+.event-module .event-filter select {
+    width: 100%;
+}
+.event-module .event-filter .btn {
+    min-height: 42px;
+}
+.event-module .event-results {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.event-module .event-results p {
+    color: #62758a;
+    font-size: 13px;
+    margin: 8px 0 12px;
+}
+.event-module .event-name {
+    font-weight: 600;
+    color: var(--navy);
+}
+
+.event-module .badge {
+    color: #fff;
+}
+.event-module .badge-dibuka {
+    background: #207548;
+}
+.event-module .badge-ditutup {
+    background: #9a5b14;
+}
+.event-module .badge-selesai {
+    background: #5d6e80;
+}
+
+/* Tampilan Desktop */
+
+@media (min-width: 1101px) {
+
+    .event-module .table-wrap {
+        overflow-x: auto;
+    }
+    .event-module .table-wrap table.event-table:has(td[data-label]) {
+        min-width: 1200px;
+        table-layout: auto;
+    }
+    .event-module .table-wrap table.event-table:has(td[data-label]) th,
+    .event-module .table-wrap table.event-table:has(td[data-label]) td {
+        width: auto;
+        font-size: 12px;
+        padding: 12px 9px;
+    }
+    .event-module .table-wrap table.event-table:has(td[data-label]) td[data-label="Aksi"] .aksi {
+        flex-wrap: wrap;
+        min-width: 160px;
+        gap: 5px;
+    }
+}
+
+.event-module button:focus-visible,
+.event-module a:focus-visible {
+    outline: 3px solid #65a9d8;
+    outline-offset: 2px;
+}
+
+/* Tampilan Mobile */
+
+@media (max-width: 600px) {
+
+    .event-module .event-filter {
+        align-items: stretch;
+    }
+    .event-module .event-filter-search,
+    .event-module .event-filter-status {
+        flex: 1 1 auto;
+    }
+}
+/* Custom Modal Event */
+
+.event-modal [hidden] {
+    display: none !important;
+}
+.event-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 32, 53, 0.60);
+}
+.event-modal.is-open {
+    display: flex;
+}
+body.event-modal-open {
+    overflow: hidden;
+}
+.event-dialog {
+    width: min(100%, 520px);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 18px 50px rgba(15, 32, 53, 0.25);
+}
+.event-dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.event-dialog-header h2 {
+    margin: 0;
+    font-size: 21px;
+    color: var(--navy);
+}
+.event-dialog-close {
+    border: none;
+    background: transparent;
+    color: #62758a;
+    cursor: pointer;
+    font-size: 28px;
+    line-height: 1;
+    padding: 6px 10px;
+}
+.event-dialog p {
+    margin: 14px 0;
+    overflow-wrap: anywhere;
+}
+.event-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 20px;
+}
+.event-dialog-actions form {
+    margin: 0;
+}
+.event-dialog button:focus-visible {
+    outline: 3px solid #65a9d8;
+    outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+    .event-dialog {
+        padding: 18px;
+    }
+    .event-dialog-actions {
+        flex-wrap: wrap;
+    }
+}
+
+.event-details {
+    display: grid;
+    grid-template-columns: minmax(85px, 1fr) 2fr;
+    gap: 8px 12px;
+    font-size: 14px;
+}
+.event-details dt {
+    color: #62758a;
+    font-weight: 600;
+}
+.event-details dd {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.event-module .event-row-hidden {
+    display: none !important;
+}
+.event-module .event-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+.event-module .event-stat {
+    display: grid;
+    gap: 3px;
+    padding: 16px 20px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+.event-module .event-stat span {
+    color: #62758a;
+    font-size: 13px;
+}
+.event-module .event-stat strong {
+    color: var(--navy);
+    font-size: 25px;
+    line-height: 1.25;
+}
+.event-module .event-filter-note {
+    color: #62758a;
+    font-size: 13px;
+    margin: 0 0 12px;
+}
+.event-module .event-filter-note a {
+    font-weight: 600;
+    color: var(--blue);
+}
+
+@media (max-width: 600px) {
+    .event-module .event-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+    .event-module .event-stat {
+        padding: 12px 15px;
+    }
+}
+
+.event-module .event-form-heading {
+    margin-bottom: 20px;
+}
+.event-module .event-form-heading h1 {
+    margin-top: 8px;
+}
+.event-module .event-form .event-field label {
+    margin-top: 0;
+}
+.event-module .event-field {
+    min-width: 0;
+    margin-bottom: 12px;
+}
+.event-module .event-form .row {
+    gap: 16px;
+}
+.event-module .event-field-message {
+    margin: 4px 0 0;
+    min-height: 3px;
+    line-height: 1.4;
+    font-size: 12px;
+    color: #a93226;
+}
+
+.event-module .event-form .is-valid {
+    border: 2px solid #23834d;
+}
+.event-module .event-form .is-invalid {
+    border: 2px solid #c0392b;
+    background: #fff8f8;
+}
+
+.event-module .event-form .is-invalid:focus {
+    box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.15);
+}
+.event-module .event-form-summary {
+    color: #207548;
+    font-size: 13px;
+    margin: 8px 0;
+}
+.event-module .event-form-summary.has-error {
+    color: #a93226;
+}
+.event-module .event-form-summary:empty {
+    display: none;
+}
+
+@media (max-width: 600px) {
+    .event-module .event-form .row {
+        gap: 0;
+    }
+}
+
+.event-module .event-form-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+    max-width: 1050px;
+}
+.event-module .event-form {
+    max-width: none;
+}
+.event-module .event-preview {
+    position: sticky;
+    top: 20px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px;
+    box-shadow: 0 4px 15px rgba(24, 58, 92, 0.05);
+}
+.event-module .event-preview h2 {
+    color: var(--navy);
+    margin: 0 0 18px;
+    font-size: 17px;
+}
+.event-module .event-preview h3 {
+    color: var(--navy);
+    font-size: 20px;
+    margin: 9px 0;
+    overflow-wrap: anywhere;
+}
+.event-module .event-preview p {
+    color: #62758a;
+    font-size: 14px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 220px;
+    overflow: auto;
+}
+.event-module .event-preview .event-details {
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+    margin-bottom: 0;
+}
+
+@media (max-width: 800px) {
+    .event-module .event-form-layout {
+        grid-template-columns: 1fr;
+    }
+    .event-module .event-preview {
+        position: static;
+    }
 /* CSS-PANITIA-EMILIA */
 }
    FITUR 1: CUSTOM MODAL PANITIA
