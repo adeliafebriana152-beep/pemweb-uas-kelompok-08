@@ -177,10 +177,11 @@ function renderPanitia(data) {
         const aksi = document.createElement('td');
         aksi.className = 'aksi';
 
-        const edit = document.createElement('a');
+        const edit = document.createElement('button');
+        edit.type = 'button';
         edit.textContent = 'Edit';
         edit.className = 'btn btn-sm';
-        edit.href = location.pathname + '/' + p.id + '/edit';
+        edit.dataset.editId = p.id;
 
         const form = document.createElement('form');
         form.method = 'POST';
@@ -261,4 +262,158 @@ if (panitiaFilter) {
         searchInput.value = '';
         loadPanitia();
     });
+}
+
+/* =========================================
+   FITUR 5: FETCH API CREATE & UPDATE
+========================================= */
+
+const formPanitia = document.getElementById('formPanitia');
+const judulForm = document.getElementById('judulForm');
+const pesanForm = document.getElementById('pesanForm');
+const tambahPanitia = document.getElementById('tambahPanitia');
+const batalPanitia = document.getElementById('batalPanitia');
+
+// Membuka dan membersihkan form
+function bukaForm() {
+    validationForm.reset();
+    validationForm.elements.id.value = '';
+    pesanForm.textContent = '';
+
+    validationForm.querySelectorAll('.input-valid, .input-invalid')
+        .forEach(input => {
+            input.classList.remove('input-valid', 'input-invalid');
+        });
+
+    validationForm.querySelectorAll('[data-error]')
+        .forEach(pesan => {
+            pesan.textContent = '';
+        });
+
+    formPanitia.hidden = false;
+}
+
+async function editPanitia(id) {
+    const tombol = validationForm.querySelector('[type="submit"]');
+
+    tambahPanitia.disabled = true;
+    batalPanitia.disabled = true;
+    tombol.disabled = true;
+
+    try {
+        const api = panitiaFilter.dataset.api;
+        const res = await fetch(api + '/' + id);
+        const hasil = await res.json();
+
+        if (!res.ok) {
+            throw new Error(hasil.pesan || 'Gagal mengambil data.');
+        }
+
+        const data = hasil.data;
+
+        bukaForm();
+        judulForm.textContent = 'Edit Panitia';
+
+        validationForm.elements.id.value = data.id;
+        validationForm.elements.nama.value = data.nama;
+        validationForm.elements.nim.value = data.nim;
+        validationForm.elements.divisi.value = data.divisi;
+        validationForm.elements.jabatan.value = data.jabatan;
+        validationForm.elements.jenis_kelamin.value = data.jenis_kelamin;
+
+    } catch (err) {
+        noSearchResult.textContent = err.message;
+        noSearchResult.style.display = 'block';
+
+    } finally {
+        tambahPanitia.disabled = false;
+        batalPanitia.disabled = false;
+        tombol.disabled = false;
+    }
+}
+
+async function simpanPanitia(event) {
+    // Jika validasi lama gagal, jangan kirim request
+    if (event.defaultPrevented) return;
+
+    event.preventDefault();
+
+    const tombol = validationForm.querySelector('[type="submit"]');
+
+    if (tombol.disabled) return;
+
+    const id = validationForm.elements.id.value;
+    const api = panitiaFilter.dataset.api;
+
+    const data = {
+        nama: validationForm.elements.nama.value,
+        nim: validationForm.elements.nim.value,
+        divisi: validationForm.elements.divisi.value,
+        jabatan: validationForm.elements.jabatan.value,
+        jenis_kelamin: validationForm.elements.jenis_kelamin.value
+    };
+
+    tombol.disabled = true;
+    tambahPanitia.disabled = true;
+    batalPanitia.disabled = true;
+    tombol.textContent = 'Menyimpan...';
+
+    try {
+        const res = await fetch(id ? api + '/' + id : api, {
+            method: id ? 'PUT' : 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        });
+
+        const hasil = await res.json();
+
+        if (!res.ok) {
+            throw new Error(hasil.pesan || 'Gagal menyimpan data.');
+        }
+
+        validationForm.reset();
+        formPanitia.hidden = true;
+
+        await loadPanitia();
+
+        noSearchResult.textContent = hasil.pesan;
+        noSearchResult.style.display = 'block';
+
+    } catch (err) {
+        pesanForm.textContent = err.message;
+
+    } finally {
+        tombol.disabled = false;
+        tambahPanitia.disabled = false;
+        batalPanitia.disabled = false;
+        tombol.textContent = 'Simpan';
+    }
+}
+
+if (formPanitia) {
+
+    // Tombol Tambah
+    tambahPanitia.addEventListener('click', () => {
+        bukaForm();
+        judulForm.textContent = 'Tambah Panitia';
+    });
+
+    // Tombol Batal
+    batalPanitia.addEventListener('click', () => {
+        formPanitia.hidden = true;
+    });
+
+    // Tombol Edit
+    panitiaTableBody.addEventListener('click', event => {
+        const edit = event.target.closest('[data-edit-id]');
+
+        if (!edit || tambahPanitia.disabled) return;
+
+        editPanitia(edit.dataset.editId);
+    });
+
+    // Simpan data
+    validationForm.addEventListener('submit', simpanPanitia);
 }

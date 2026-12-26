@@ -3,7 +3,54 @@
 
 <div class="top-bar">
   <h1>Panitia</h1>
-  <a href="<%= base %>/create" class="btn btn-primary">+ Tambah Panitia</a>
+    <button type="button" class="btn btn-primary" id="tambahPanitia">
+    + Tambah Panitia
+  </button>
+</div>
+
+<!-- FITUR 5: FORM TAMBAH DAN EDIT PANITIA -->
+<div id="formPanitia" hidden>
+    <h2 id="judulForm">Tambah Panitia</h2>
+
+    <p id="pesanForm"></p>
+
+    <form class="form" data-validation-form>
+
+        <input type="hidden" name="id">
+
+        <label>Nama Lengkap</label>
+        <input type="text" name="nama" maxlength="100" required>
+        <small class="error-message" data-error="nama"></small>
+
+        <label>NIM</label>
+        <input type="text" name="nim" maxlength="20" required>
+        <small class="error-message" data-error="nim"></small>
+
+        <label>Divisi</label>
+        <input type="text" name="divisi" required>
+        <small class="error-message" data-error="divisi"></small>
+
+        <label>Jabatan</label>
+        <input type="text" name="jabatan" required>
+        <small class="error-message" data-error="jabatan"></small>
+
+        <label>Jenis Kelamin</label>
+        <select name="jenis_kelamin" required>
+            <option value="Laki-laki">Laki-laki</option>
+            <option value="Perempuan">Perempuan</option>
+        </select>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                Simpan
+            </button>
+
+            <button type="button" class="btn" id="batalPanitia">
+                Batal
+            </button>
+        </div>
+
+    </form>
 </div>
 
 <% if (msg === 'created') { %><div class="alert success">Panitia berhasil ditambahkan.</div><% } %>
