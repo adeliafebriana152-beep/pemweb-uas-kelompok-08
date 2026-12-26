@@ -4,8 +4,9 @@ async function getAll(eventId, q) {
   let sql = 'SELECT * FROM panitia WHERE event_id = ?';
   const params = [eventId];
   if (q) {
-    sql += ' AND (nama LIKE ? OR nim LIKE ?)';
-    params.push('%' + q + '%', '%' + q + '%');
+    sql += ' AND (nama LIKE ? OR nim LIKE ? OR divisi LIKE ? OR jabatan LIKE ?)';
+    const keyword = '%' + q + '%';
+    params.push(keyword, keyword, keyword, keyword);
   }
   sql += ' ORDER BY divisi ASC, nama ASC';
   const [rows] = await pool.execute(sql, params);
