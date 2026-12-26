@@ -140,31 +140,125 @@ if (validationForm) {
 }
 
 /* =========================================
-   FITUR 4: LIVE SEARCH PANITIA
+   FITUR 4: FETCH API READ & LIVE SEARCH
 ========================================= */
 
+const panitiaFilter = document.getElementById('panitiaFilter');
 const searchInput = document.getElementById('searchPanitia');
+const resetSearch = document.getElementById('resetSearch');
 const noSearchResult = document.getElementById('noSearchResult');
+const panitiaTableBody = document.getElementById('panitiaTableBody');
 
-if (searchInput) {
-    searchInput.addEventListener('input', function () {
-        const keyword = searchInput.value.toLowerCase();
-        const rows = document.querySelectorAll('[data-panitia-row]');
+let searchTimer;
+let requestId = 0;
 
-        let jumlahTampil = 0;
+// Menampilkan data panitia
+function renderPanitia(data) {
+    const fragment = document.createDocumentFragment();
 
-        rows.forEach(function (row) {
-            const data = row.textContent.toLowerCase();
+    data.forEach((p, i) => {
+        const row = document.createElement('tr');
 
-            if (data.includes(keyword)) {
-                row.style.display = '';
-                jumlahTampil++;
-            } else {
-                row.style.display = 'none';
-            }
+        const values = [
+            i + 1,
+            p.nama,
+            p.nim,
+            p.divisi,
+            p.jabatan,
+            p.jenis_kelamin
+        ];
+
+        values.forEach(value => {
+            const td = document.createElement('td');
+            td.textContent = value;
+            row.appendChild(td);
         });
 
+        const aksi = document.createElement('td');
+        aksi.className = 'aksi';
+
+        const edit = document.createElement('a');
+        edit.textContent = 'Edit';
+        edit.className = 'btn btn-sm';
+        edit.href = location.pathname + '/' + p.id + '/edit';
+
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = location.pathname + '/' + p.id + '/delete';
+        form.setAttribute('data-delete-form', '');
+
+        const hapus = document.createElement('button');
+        hapus.textContent = 'Hapus';
+        hapus.className = 'btn btn-sm btn-danger';
+        hapus.type = 'submit';
+        hapus.setAttribute('data-delete-button', '');
+
+        form.appendChild(hapus);
+        aksi.append(edit, form);
+        row.appendChild(aksi);
+
+        fragment.appendChild(row);
+    });
+
+    panitiaTableBody.replaceChildren(fragment);
+}
+
+// Mengambil dan mencari data panitia
+async function loadPanitia() {
+    const currentId = ++requestId;
+
+    try {
+        noSearchResult.textContent = 'Memuat data...';
+        noSearchResult.style.display = 'block';
+        resetSearch.disabled = true;
+
+        const q = searchInput.value.trim();
+        const api = panitiaFilter.dataset.api;
+
+        const res = await fetch(
+            api + '?q=' + encodeURIComponent(q)
+        );
+
+        const hasil = await res.json();
+
+        if (!res.ok) {
+            throw new Error(hasil.pesan || 'Gagal memuat data.');
+        }
+
+        if (currentId !== requestId) return;
+
+        renderPanitia(hasil.data);
+
+        noSearchResult.textContent = 'Data panitia tidak ditemukan.';
         noSearchResult.style.display =
-            jumlahTampil === 0 ? 'block' : 'none';
+            hasil.data.length === 0 ? 'block' : 'none';
+
+    } catch (err) {
+        if (currentId !== requestId) return;
+
+        panitiaTableBody.replaceChildren();
+        noSearchResult.textContent = err.message;
+        noSearchResult.style.display = 'block';
+
+    } finally {
+        if (currentId === requestId) {
+            resetSearch.disabled = false;
+        }
+    }
+}
+
+// Event Live Search dan Reset
+if (panitiaFilter) {
+    loadPanitia();
+
+    searchInput.addEventListener('input', () => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(loadPanitia, 300);
+    });
+
+    resetSearch.addEventListener('click', () => {
+        clearTimeout(searchTimer);
+        searchInput.value = '';
+        loadPanitia();
     });
 }
