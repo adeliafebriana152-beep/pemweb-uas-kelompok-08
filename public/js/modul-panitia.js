@@ -1,71 +1,64 @@
 /* =========================================
-   FITUR 1: CUSTOM MODAL KONFIRMASI HAPUS
+   FITUR 1: CUSTOM MODAL & FETCH API DELETE
 ========================================= */
+
 const modal = document.getElementById('panitiaModal');
-const cancelButton = document.getElementById('modalCancel');
-const confirmButton = document.getElementById('modalConfirm');
+const modalCancel = document.getElementById('modalCancel');
+const modalConfirm = document.getElementById('modalConfirm');
+const tbody = document.querySelector('#panitiaTableBody');
 
-let selectedForm = null;
+let selectedId = null;
 
-function openModal(form) {
-    selectedForm = form;
+// Membuka modal
+function openModal(id) {
+    selectedId = id;
     modal.classList.add('show');
     modal.setAttribute('aria-hidden', 'false');
 }
 
+// Menutup modal
 function closeModal() {
+    selectedId = null;
     modal.classList.remove('show');
     modal.setAttribute('aria-hidden', 'true');
-    selectedForm = null;
 }
 
 /* =========================================
    FITUR 2: EVENT DELEGATION
 ========================================= */
 
-const tableBody = document.querySelector('.table-wrap tbody');
+if (modal && tbody) {
 
-if (tableBody) {
-    tableBody.addEventListener('click', function (event) {
-        const deleteButton = event.target.closest('[data-delete-button]');
+    // Event Delegation tombol Hapus
+    tbody.addEventListener('click', event => {
+        const button = event.target.closest('[data-delete-id]');
 
-        if (!deleteButton) return;
+        if (!button || modalConfirm.disabled) return;
 
-        const form = deleteButton.closest('[data-delete-form]');
-
-        if (form) {
-        event.preventDefault();
-        openModal(form);
-        }
-    });
-}
-
-// Tombol dan event pada Custom Modal
-if (modal && cancelButton && confirmButton) {
-
-    cancelButton.addEventListener('click', function () {
-        closeModal();
+        openModal(button.dataset.deleteId);
     });
 
-    confirmButton.addEventListener('click', function () {
-        if (selectedForm) {
-            HTMLFormElement.prototype.submit.call(selectedForm);
-        }
-    });
+    // Tombol Batal
+    modalCancel.addEventListener('click', closeModal);
 
-    modal.addEventListener('click', function (event) {
-        if (event.target === modal) {
+    // Klik di luar modal
+    modal.addEventListener('click', event => {
+        if (event.target === modal && !modalConfirm.disabled) {
             closeModal();
         }
     });
 
-    document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && modal.classList.contains('show')) {
+    // Tombol Escape
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !modalConfirm.disabled) {
             closeModal();
         }
     });
 
+    // Tombol konfirmasi Hapus
+    modalConfirm.addEventListener('click', hapusPanitia);
 }
+
 /* =========================================
    FITUR 3: VALIDASI FORM REAL-TIME
 ========================================= */
@@ -183,19 +176,13 @@ function renderPanitia(data) {
         edit.className = 'btn btn-sm';
         edit.dataset.editId = p.id;
 
-        const form = document.createElement('form');
-        form.method = 'POST';
-        form.action = location.pathname + '/' + p.id + '/delete';
-        form.setAttribute('data-delete-form', '');
-
         const hapus = document.createElement('button');
         hapus.textContent = 'Hapus';
         hapus.className = 'btn btn-sm btn-danger';
-        hapus.type = 'submit';
-        hapus.setAttribute('data-delete-button', '');
+        hapus.type = 'button';
+        hapus.dataset.deleteId = p.id;
 
-        form.appendChild(hapus);
-        aksi.append(edit, form);
+        aksi.append(edit, hapus);
         row.appendChild(aksi);
 
         fragment.appendChild(row);
@@ -416,4 +403,44 @@ if (formPanitia) {
 
     // Simpan data
     validationForm.addEventListener('submit', simpanPanitia);
+}
+
+async function hapusPanitia() {
+    if (!selectedId || modalConfirm.disabled) return;
+
+    modalConfirm.disabled = true;
+    modalCancel.disabled = true;
+    modalConfirm.textContent = 'Menghapus...';
+
+    try {
+        const api = panitiaFilter.dataset.api;
+
+        const res = await fetch(api + '/' + selectedId, {
+            method: 'DELETE'
+        });
+
+        const hasil = await res.json();
+
+        if (!res.ok) {
+            throw new Error(hasil.pesan);
+        }
+
+        closeModal();
+
+        await loadPanitia();
+
+        noSearchResult.textContent = hasil.pesan;
+        noSearchResult.style.display = 'block';
+
+    } catch (err) {
+        closeModal();
+
+        noSearchResult.textContent = err.message;
+        noSearchResult.style.display = 'block';
+
+    } finally {
+        modalConfirm.disabled = false;
+        modalCancel.disabled = false;
+        modalConfirm.textContent = 'Hapus';
+    }
 }
