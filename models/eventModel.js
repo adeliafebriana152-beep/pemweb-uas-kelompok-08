@@ -33,7 +33,7 @@ async function getAll({ status, q } = {}) {
   if (conditions.length > 0) {
     sql += ' WHERE ' + conditions.join(' AND ');
   }
-  sql += 'ORDER BY e.tanggal DESC, e.waktu DESC';
+  sql += ' ORDER BY e.tanggal DESC, e.waktu DESC';
 
   const [rows] = await pool.execute(sql, params);
   return rows;
