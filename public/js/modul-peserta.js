@@ -1,181 +1,92 @@
-(() => {
-  const tbody = document.getElementById('tbodyPeserta');
-  const searchInput = document.getElementById('searchPeserta');
-  const counterEl = document.getElementById('counterPeserta');
-  const formPeserta = document.getElementById('formPeserta');
+const API = '/api/peserta';
+const tbody = document.querySelector('#tbody-peserta');
+const stateEl = document.querySelector('#ui-state');
+const searchEl = document.querySelector('#search-peserta');
+const form = document.querySelector('#form-peserta');
+const btnSubmit = form.querySelector('button[type="submit"]');
 
-  const modal = document.getElementById('modalPeserta');
-  const modalTitle = document.getElementById('modalTitle');
-  const modalMessage = document.getElementById('modalMessage');
-  const btnBatal = document.getElementById('btnBatalModal');
-  const btnKonfirmasi = document.getElementById('btnKonfirmasiModal');
-  const toastEl = document.getElementById('toastPeserta');
+let timer;
 
-  let pendingAction = null;
-  let toastTimer = null;
-
-  const showToast = (msg) => {
-    if (!toastEl || !msg) return;
-    toastEl.textContent = msg;
-    toastEl.classList.add('is-visible');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 3000);
-  };
-
-  const openModal = ({
-    title,
-    message,
-    showConfirm = true,
-    confirmText = 'Ya, Hapus',
-    onConfirm = null,
-  }) => {
-    if (!modal) return;
-    modalTitle.textContent = title;
-    modalMessage.textContent = message;
-    btnKonfirmasi.textContent = confirmText;
-    btnKonfirmasi.style.display = showConfirm ? 'inline-block' : 'none';
-    pendingAction = onConfirm;
-
-    modal.classList.add('is-open');
-    modal.setAttribute('aria-hidden', 'false');
-    btnBatal?.focus();
-  };
-
-  const closeModal = () => {
-    if (!modal) return;
-    modal.classList.remove('is-open');
-    modal.setAttribute('aria-hidden', 'true');
-    pendingAction = null;
-  };
-
-  btnBatal?.addEventListener('click', closeModal);
-
-  btnKonfirmasi?.addEventListener('click', () => {
-    const fn = pendingAction;
-    closeModal();
-    if (typeof fn === 'function') fn();
-  });
-
-  modal?.addEventListener('click', (e) => {
-    if (e.target === modal) closeModal();
-  });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal?.classList.contains('is-open')) {
-      closeModal();
-    }
-  });
-
-  // Live search + real-time counter
-  const updateCounter = () => {
-    if (!tbody || !counterEl) return;
-    const rows = [...tbody.querySelectorAll('tr')];
-    const visible = rows.filter((r) => r.style.display !== 'none').length;
-    counterEl.textContent = `Tampil ${visible} dari ${rows.length} peserta`;
-  };
-
-  const filterRows = () => {
-    if (!tbody || !searchInput) return;
-    const q = searchInput.value.trim().toLowerCase();
-    tbody.querySelectorAll('tr').forEach((row) => {
-      row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
-    });
-    updateCounter();
-  };
-
-  searchInput?.addEventListener('input', filterRows);
-
-  // Event delegation submit form hapus -> Custom Modal
-  tbody?.addEventListener('submit', (e) => {
-    const deleteForm = e.target.closest('.form-hapus-peserta');
-    if (!deleteForm) return;
-    e.preventDefault();
-
-    const row = deleteForm.closest('tr');
-    const { nama, nim } = row?.dataset || {};
-    openModal({
-      title: 'Konfirmasi Hapus Peserta',
-      message: `Hapus peserta ${nama || '-'} (${nim || '-'})?`,
-      showConfirm: true,
-      confirmText: 'Ya, Hapus',
-      onConfirm: () => deleteForm.submit(),
-    });
-  });
-
-  // Event delegation tombol Detail di tbody
-  tbody?.addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-action="detail"]');
-    if (!btn) return;
-
-    const row = btn.closest('tr');
-    const { nama, nim, email, noHp, prodi } = row?.dataset || {};
-    openModal({
-      title: 'Detail Peserta',
-      message: `Nama: ${nama || '-'} | NIM: ${nim || '-'} | Email: ${email || '-'} | No HP: ${noHp || '-'} | Prodi: ${prodi || '-'}`,
-      showConfirm: false,
-    });
-  });
-
-  // Validasi Regex real-time (selaras dengan pesertaController.js) & Anti-XSS
-  const rules = {
-    nama: {
-      regex: /^.{1,100}$/,
-      msg: 'Nama wajib diisi (maksimal 100 karakter).',
-    },
-    nim: {
-      regex: /^\d{1,20}$/,
-      msg: 'NIM harus berupa angka (maksimal 20 digit).',
-    },
-    email: {
-      regex: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-      msg: 'Format email tidak valid.',
-    },
-    no_hp: {
-      regex: /^\d{8,20}$/,
-      msg: 'No HP harus berupa angka 8-20 digit.',
-    },
-    prodi: {
-      regex: /^.{1,80}$/,
-      msg: 'Prodi wajib diisi (maksimal 80 karakter).',
-    },
-  };
-
-  const validateInput = (input) => {
-    const rule = rules[input.name];
-    if (!rule) return true;
-
-    const value = input.value.trim();
-    const ok = rule.regex.test(value);
-
-    input.classList.toggle('is-valid', ok);
-    input.classList.toggle('is-invalid', !ok);
-
-    const errEl = formPeserta?.querySelector(`.error-msg[data-for="${input.name}"]`);
-    if (errEl) {
-      errEl.textContent = ok ? '' : rule.msg;
-    }
-    return ok;
-  };
-
-  if (formPeserta) {
-    const inputs = [...formPeserta.querySelectorAll('input[name]')];
-    inputs.forEach((inp) => inp.addEventListener('input', () => validateInput(inp)));
-
-    formPeserta.addEventListener('submit', (e) => {
-      const allValid = inputs.map(validateInput).every(Boolean);
-      if (!allValid) {
-        e.preventDefault();
-        inputs.find((inp) => inp.classList.contains('is-invalid'))?.focus();
-        showToast('Periksa kembali isian yang belum valid.');
-      }
-    });
+function setState(state, msg = '') {
+  const frag = document.createDocumentFragment();
+  if (state === 'loading') frag.append(Object.assign(document.createElement('p'), { textContent: 'Memuat...' }));
+  if (state === 'empty') frag.append(Object.assign(document.createElement('p'), { textContent: msg || 'Data kosong.' }));
+  if (state === 'error') {
+    const p = Object.assign(document.createElement('p'), { textContent: msg || 'Gagal memuat.' });
+    const btn = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Retry' });
+    btn.onclick = () => load(searchEl.value.trim());
+    frag.append(p, btn);
   }
+  stateEl.replaceChildren(frag);
+}
 
-  // Toast otomatis jika ada alert sukses dari query ?msg= di EJS
-  const flashSuccess = document.querySelector('.alert.success');
-  if (flashSuccess?.textContent?.trim()) {
-    showToast(flashSuccess.textContent.trim());
+async function api(url, opts = {}) {
+  const res = await fetch(url, opts);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.pesan || `HTTP ${res.status}`);
+  return data;
+}
+
+async function load(q = '') {
+  setState('loading');
+  try {
+    const { data = [] } = await api(q ? `${API}?q=${encodeURIComponent(q)}` : API);
+    if (!data.length) {
+      tbody.replaceChildren();
+      return setState('empty');
+    }
+    setState('success');
+    const frag = document.createDocumentFragment();
+    for (const row of data) {
+      const tr = document.createElement('tr');
+      tr.dataset.id = row.id;
+      const tdNama = Object.assign(document.createElement('td'), { textContent: row.nama });
+      const tdEmail = Object.assign(document.createElement('td'), { textContent: row.email });
+      const btnDel = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Hapus', dataset: { del: row.id } });
+      const tdAksi = document.createElement('td');
+      tdAksi.append(btnDel);
+      tr.append(tdNama, tdEmail, tdAksi);
+      frag.append(tr);
+    }
+    tbody.replaceChildren(frag);
+  } catch (e) {
+    setState('error', e.message);
   }
+}
 
-  updateCounter();
-})();
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fd = new FormData(form);
+  const payload = { nama: fd.get('nama')?.trim(), email: fd.get('email')?.trim() };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email || '')) return setState('error', 'Email tidak valid.');
+
+  btnSubmit.disabled = true;
+  try {
+    await api(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    form.reset();
+    await load(searchEl.value.trim());
+  } catch (e) {
+    setState('error', e.message);
+  } finally {
+    btnSubmit.disabled = false;
+  }
+});
+
+searchEl.addEventListener('input', () => {
+  clearTimeout(timer);
+  timer = setTimeout(() => load(searchEl.value.trim()), 300);
+});
+
+tbody.addEventListener('click', async (e) => {
+  const id = e.target.closest('[data-del]')?.dataset.del;
+  if (!id) return;
+  try {
+    await api(`${API}/${id}`, { method: 'DELETE' });
+    await load(searchEl.value.trim());
+  } catch (e) {
+    setState('error', e.message);
+  }
+});
+
+setState('idle');
+load();
