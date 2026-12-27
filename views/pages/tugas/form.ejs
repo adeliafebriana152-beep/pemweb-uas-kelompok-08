@@ -1,16 +1,4 @@
-<%- include('../../partials/header') %>
-<script src="/js/tugas.js" defer></script>
-<%- include('../../partials/nav', { active: 'task' }) %>
-
-<h1><%= title %></h1>
-
-<% if (errors.length > 0) { %>
-  <div class="alert error"><ul>
-    <% errors.forEach(err => { %><li><%= err %></li><% }) %>
-  </ul></div>
-<% } %>
-
-<form id="form-tugas" method="POST" action="<%= action %>" class="form">
+<form id="form-tugas" method="POST" action="<%= base %>" class="form">
   <label for="nama_task">Nama Tugas</label>
   <input type="text" id="nama_task" aria-describedby="error-nama_task" name="nama_task" maxlength="150" value="<%= task.nama_task || '' %>" required>
   <small class="error-tugas" id="error-nama_task"></small>
@@ -58,8 +46,6 @@
 
   <div class="form-actions">
     <button type="submit" class="btn btn-primary">Simpan</button>
-    <a href="<%= base %>" class="btn">Batal</a>
+    <button type="button" id="batal-form" class="btn">Batal</button>
   </div>
 </form>
-
-<%- include('../../partials/footer') %>
