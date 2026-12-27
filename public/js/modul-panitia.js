@@ -141,9 +141,22 @@ const searchInput = document.getElementById('searchPanitia');
 const resetSearch = document.getElementById('resetSearch');
 const noSearchResult = document.getElementById('noSearchResult');
 const panitiaTableBody = document.getElementById('panitiaTableBody');
+const panitiaStatus = document.getElementById('panitiaStatus');
+const panitiaSpinner = document.getElementById('panitiaSpinner');
+const retryPanitia = document.getElementById('retryPanitia');
 
 let searchTimer;
 let requestId = 0;
+
+function setPanitiaState(state, pesan, retry = false) {
+    panitiaStatus.className = 'panitia-status ' + state;
+
+    noSearchResult.textContent = pesan;
+
+    panitiaSpinner.hidden = state !== 'loading';
+
+    retryPanitia.hidden = !retry;
+}
 
 // Menampilkan data panitia
 function renderPanitia(data) {
@@ -196,8 +209,7 @@ async function loadPanitia() {
     const currentId = ++requestId;
 
     try {
-        noSearchResult.textContent = 'Memuat data...';
-        noSearchResult.style.display = 'block';
+        setPanitiaState('loading', 'Memuat data panitia...');
         resetSearch.disabled = true;
 
         const q = searchInput.value.trim();
@@ -207,26 +219,32 @@ async function loadPanitia() {
             api + '?q=' + encodeURIComponent(q)
         );
 
-        const hasil = await res.json();
+        const hasil = await res.json().catch(() => ({}));
 
         if (!res.ok) {
             throw new Error(hasil.pesan || 'Gagal memuat data.');
         }
 
-        if (currentId !== requestId) return;
+        if (currentId !== requestId) return false;
 
         renderPanitia(hasil.data);
 
-        noSearchResult.textContent = 'Data panitia tidak ditemukan.';
-        noSearchResult.style.display =
-            hasil.data.length === 0 ? 'block' : 'none';
+        if (hasil.data.length === 0) {
+            setPanitiaState('empty', 'Data panitia tidak ditemukan.');
+        } else {
+            setPanitiaState('success', 'Data berhasil dimuat.');
+        }
+
+        return true;
 
     } catch (err) {
-        if (currentId !== requestId) return;
+        if (currentId !== requestId) return false;
 
         panitiaTableBody.replaceChildren();
-        noSearchResult.textContent = err.message;
-        noSearchResult.style.display = 'block';
+
+        setPanitiaState('error', err.message, true);
+
+        return false;
 
     } finally {
         if (currentId === requestId) {
@@ -249,6 +267,7 @@ if (panitiaFilter) {
         searchInput.value = '';
         loadPanitia();
     });
+    retryPanitia.addEventListener('click', loadPanitia);
 }
 
 /* =========================================
@@ -288,9 +307,11 @@ async function editPanitia(id) {
     tombol.disabled = true;
 
     try {
+        setPanitiaState('loading', 'Mengambil detail panitia...');
+
         const api = panitiaFilter.dataset.api;
         const res = await fetch(api + '/' + id);
-        const hasil = await res.json();
+        const hasil = await res.json().catch(() => ({}));
 
         if (!res.ok) {
             throw new Error(hasil.pesan || 'Gagal mengambil data.');
@@ -307,10 +328,10 @@ async function editPanitia(id) {
         validationForm.elements.divisi.value = data.divisi;
         validationForm.elements.jabatan.value = data.jabatan;
         validationForm.elements.jenis_kelamin.value = data.jenis_kelamin;
+        setPanitiaState('success', 'Detail panitia berhasil dimuat.');
 
     } catch (err) {
-        noSearchResult.textContent = err.message;
-        noSearchResult.style.display = 'block';
+        setPanitiaState('error', err.message);
 
     } finally {
         tambahPanitia.disabled = false;
@@ -346,6 +367,8 @@ async function simpanPanitia(event) {
     tombol.textContent = 'Menyimpan...';
 
     try {
+        setPanitiaState('loading', 'Menyimpan data panitia...');
+
         const res = await fetch(id ? api + '/' + id : api, {
             method: id ? 'PUT' : 'POST',
             headers: {
@@ -354,7 +377,7 @@ async function simpanPanitia(event) {
             body: JSON.stringify(data)
         });
 
-        const hasil = await res.json();
+        const hasil = await res.json().catch(() => ({}));
 
         if (!res.ok) {
             throw new Error(hasil.pesan || 'Gagal menyimpan data.');
@@ -363,13 +386,13 @@ async function simpanPanitia(event) {
         validationForm.reset();
         formPanitia.hidden = true;
 
-        await loadPanitia();
-
-        noSearchResult.textContent = hasil.pesan;
-        noSearchResult.style.display = 'block';
-
+        if (await loadPanitia()) {
+        setPanitiaState('success', hasil.pesan);
+    }
+    
     } catch (err) {
-        pesanForm.textContent = err.message;
+    pesanForm.textContent = err.message;
+    setPanitiaState('error', err.message);
 
     } finally {
         tombol.disabled = false;
@@ -413,30 +436,30 @@ async function hapusPanitia() {
     modalConfirm.textContent = 'Menghapus...';
 
     try {
+         setPanitiaState('loading', 'Menghapus data panitia...');
+
         const api = panitiaFilter.dataset.api;
 
         const res = await fetch(api + '/' + selectedId, {
             method: 'DELETE'
         });
 
-        const hasil = await res.json();
+        const hasil = await res.json().catch(() => ({}));
 
         if (!res.ok) {
-            throw new Error(hasil.pesan);
+            throw new Error(hasil.pesan || 'Gagal menghapus data.');
         }
 
         closeModal();
 
-        await loadPanitia();
+        if (await loadPanitia()) {
+        setPanitiaState('success', hasil.pesan);
+    }
 
-        noSearchResult.textContent = hasil.pesan;
-        noSearchResult.style.display = 'block';
+   } catch (err) {
+    closeModal();
 
-    } catch (err) {
-        closeModal();
-
-        noSearchResult.textContent = err.message;
-        noSearchResult.style.display = 'block';
+    setPanitiaState('error', err.message);
 
     } finally {
         modalConfirm.disabled = false;

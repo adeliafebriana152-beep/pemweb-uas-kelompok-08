@@ -1407,3 +1407,46 @@ body.event-modal-open {
 #modal-hapus:not(.aktif) {
   display: none;
 }
+
+/* MILESTONE 2: UI STATE PANITIA */
+
+.panitia-status {
+    padding: 12px;
+    margin: 12px 0;
+    border-radius: 8px;
+    background: #E8F2FB;
+    color: #183A5C;
+}
+
+.panitia-status.success {
+    background: #E8F5E9;
+    color: #2E7D32;
+}
+
+.panitia-status.error {
+    background: #FDECEC;
+    color: #C62828;
+}
+
+.panitia-spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 3px solid #DFE8F1;
+    border-top-color: #245B91;
+    border-radius: 50%;
+    vertical-align: middle;
+    margin-right: 6px;
+    animation: panitiaSpin 0.8s linear infinite;
+}
+
+.panitia-spinner[hidden],
+#retryPanitia[hidden] {
+    display: none;
+}
+
+@keyframes panitiaSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}

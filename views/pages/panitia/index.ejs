@@ -68,9 +68,18 @@
   <button type="button" class="btn" id="resetSearch">Reset</button>
 </div>
 
-<p id="noSearchResult" style="display: none;">
-  Data Panitia tidak ditemukan.
-</p>
+<!-- FITUR 6: UI STATE PANITIA -->
+<div id="panitiaStatus" class="panitia-status" role="status">
+
+    <span id="panitiaSpinner" class="panitia-spinner" hidden></span>
+
+    <span id="noSearchResult">Siap memuat data panitia.</span>
+
+    <button type="button" id="retryPanitia" class="btn btn-sm" hidden>
+        Coba Lagi
+    </button>
+
+</div>
 
 <div class="table-wrap">
     <table>
