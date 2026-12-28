@@ -34,6 +34,8 @@
   <label for="tgl_deadline">Tanggal Deadline</label>
   <input type="date" id="tgl_deadline" aria-describedby="error-tgl_deadline" name="tgl_deadline" value="<%= task.tgl_deadline ? String(task.tgl_deadline).slice(0, 10) : '' %>" required>
   <small class="error-tugas" id="error-tgl_deadline"></small>
+  <small id="info-libur" role="status"></small>
+  <button class="btn btn-sm" id="ulang-libur" type="button" hidden>Cek lagi</button>
 
   <label for="panitia_id">Penanggung Jawab</label>
   <select id="panitia_id" aria-describedby="error-panitia_id" name="panitia_id">

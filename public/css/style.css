@@ -1431,3 +1431,9 @@ body.event-modal-open {
 }
 
 @keyframes putarTugas { to { transform: rotate(360deg); } }
+
+#info-libur {
+  display: block;
+  margin-top: 5px;
+  color: var(--navy);
+}

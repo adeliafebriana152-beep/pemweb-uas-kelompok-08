@@ -221,6 +221,7 @@ const bukaForm = (data = {}) => {
   ambil('#panel-daftar').hidden = true;
   ambil('#tambah').hidden = true;
   ambil('#nama_task').focus();
+  cekLibur();
 };
 
 const tutupForm = () => {
@@ -328,6 +329,63 @@ if (daftar) {
   });
 
   filter.addEventListener('reset', () => setTimeout(muatTugas, 0));
+}
+
+// cek hari libur (API Eksternal)
+let cekTerakhir = 0;
+
+async function cekLibur() {
+  const nomor = ++cekTerakhir;
+  const tanggal = ambil('#tgl_deadline').value;
+  const info = ambil('#info-libur');
+  const ulang = ambil('#ulang-libur');
+
+  ulang.hidden = true;
+  info.textContent = '';
+  info.removeAttribute('aria-busy');
+
+  if (!tanggal) return;
+
+  const [tahun, bulan, hari] = tanggal.split('-').map(Number);
+
+  info.textContent = 'Memeriksa hari libur...';
+  info.setAttribute('aria-busy', 'true');
+
+  try {
+    const res = await fetch('https://api-harilibur.vercel.app/api?year=' + tahun, {
+      signal: AbortSignal.timeout(8000)
+    });
+
+    if (!res.ok) throw new Error();
+
+    const data = await res.json();
+
+    if (nomor !== cekTerakhir) return;
+    if (!Array.isArray(data) || !data.length) throw new Error();
+
+    const libur = data.find(item => {
+      const [y, m, d] = item.holiday_date.split('-').map(Number);
+      return y === tahun && m === bulan && d === hari && item.is_national_holiday;
+    });
+
+    info.textContent = libur
+      ? 'Hari libur nasional: ' + libur.holiday_name
+      : 'Tanggal ini tidak tercantum sebagai hari libur nasional.';
+
+  } catch (err) {
+    if (nomor !== cekTerakhir) return;
+
+    info.textContent = 'Kalender libur tidak tersedia. Tugas tetap bisa disimpan.';
+    ulang.hidden = false;
+
+  } finally {
+    if (nomor === cekTerakhir) info.removeAttribute('aria-busy');
+  }
+}
+
+if (form) {
+  ambil('#tgl_deadline').addEventListener('change', cekLibur);
+  ambil('#ulang-libur').addEventListener('click', cekLibur);
 }
 
 //muat halaman
