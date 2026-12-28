@@ -238,6 +238,10 @@ aplikasi, antara lain:
 Setiap modul menerapkan teknik tersebut sesuai kebutuhan
 dan fitur yang dikembangkan.
 
+### 7.2 Modul Panitia - Emilia
+## Modul Panitia – Milestone 2
+
+**Penanggung Jawab:** [Gusti Ayu Emilia Artika] ([42530023])
 ## 7. Implementasi Milestone 2 – Integrasi RESTful JSON API dan Fetch API ##
 Milestone 2 melanjutkan pengembangan frontend pada Milestone 1 dengan menghubungkan antarmuka aplikasi ke RESTful JSON API. Modul Event menggunakan Express.js dan MySQL sebagai backend serta Fetch API sebagai sarana komunikasi asinkron antara frontend dan backend.
 
@@ -275,6 +279,15 @@ Penanggung jawab: Made Adelia Febriana (42530007).
 
 | Berkas | Fitur yang Diimplementasikan |
 |---|---|
+| `models/panitiaModel.js` | Mengembangkan pencarian berdasarkan nama, NIM, divisi, dan jabatan menggunakan `LIKE ?`. |
+| `controllers/panitiaController.js` | Menambahkan fungsi CRUD REST API, validasi server, respons JSON, dan HTTP status code. |
+| `routes/apiPanitiaRoutes.js` | Mendefinisikan lima endpoint REST API Panitia. |
+| `app.js` | Mendaftarkan route REST API Panitia dan menggunakan `express.json()`. |
+| `public/js/modul-panitia.js` | Menerapkan CRUD tanpa reload menggunakan Fetch API, live search dengan debounce, manipulasi DOM, 5 UI State, dan anti-double submit. |
+| `views/pages/panitia/index.ejs` | Menggabungkan tabel dan form Tambah serta Edit dalam satu halaman. |
+| `public/css/style.css` | Menambahkan tampilan UI State dan spinner loading khusus modul Panitia. |
+
+Fitur Milestone 1 seperti Custom Modal, Event Delegation, dan Validasi Regex Real-Time tetap dipertahankan.
 | `models/tugasModel.js` | Menambahkan pencarian data berdasarkan nama tugas menggunakan `LIKE ?` dan prepared statement. |
 | `controllers/tugasController.js` | Menyesuaikan render halaman dan menggunakan kembali fungsi validasi backend. |
 | `controllers/api/apiTugasController.js` | Menangani operasi CRUD melalui REST API dengan respons JSON yang konsisten, validasi server, dan HTTP status code yang sesuai. |
@@ -289,6 +302,13 @@ Fitur Milestone 1 seperti Custom Modal, Event Delegation, Validasi Regex Real-Ti
 
 | Method | Endpoint | Keterangan | Status Code |
 |---|---|---|---|
+| GET | `/api/event/:eventId/panitia?q=...` | Menampilkan dan mencari data panitia | 200, 404, 500 |
+| GET | `/api/event/:eventId/panitia/:id` | Menampilkan detail panitia | 200, 404, 500 |
+| POST | `/api/event/:eventId/panitia` | Menambahkan panitia | 201, 400, 404, 500 |
+| PUT | `/api/event/:eventId/panitia/:id` | Memperbarui panitia | 200, 400, 404, 500 |
+| DELETE | `/api/event/:eventId/panitia/:id` | Menghapus panitia | 200, 404, 500 |
+
+Parameter `eventId` digunakan untuk menentukan event, sedangkan parameter `q` bersifat opsional untuk pencarian data panitia.
 | GET | `/api/tugas?event_id=1&q=...` | Mengambil dan mencari daftar tugas | 200, 400, 404, 500 |
 | GET | `/api/tugas/:id?event_id=1` | Mengambil detail tugas | 200, 400, 404, 500 |
 | POST | `/api/tugas?event_id=1` | Menambahkan tugas | 201, 400, 404, 500 |
@@ -301,6 +321,11 @@ Parameter `event_id` wajib disertakan untuk menentukan event yang dipilih. Param
 
 ```json
 {
+  "nama": "Budi",
+  "nim": "42530001",
+  "divisi": "Acara",
+  "jabatan": "Anggota",
+  "jenis_kelamin": "Laki-laki"
     "judul": "Seminar Teknologi",
     "deskripsi": "Seminar teknologi digital",
     "kategori": "Akademik",
@@ -384,6 +409,7 @@ DevTools pada tab Network dengan filter Fetch/XHR.
 ```json
 {
   "sukses": true,
+  "pesan": "Data berhasil dimuat.",
   "pesan": "Daftar tugas dimuat.",
   "total": 0,
   "data": []
@@ -395,6 +421,13 @@ DevTools pada tab Network dengan filter Fetch/XHR.
 ```json
 {
   "sukses": true,
+  "data": {
+    "id": 1,
+    "nama": "Budi",
+    "nim": "42530001",
+    "divisi": "Acara",
+    "jabatan": "Anggota",
+    "jenis_kelamin": "Laki-laki",
   "pesan": "Detail tugas dimuat.",
   "data": {
     "id": 21,
@@ -414,6 +447,17 @@ DevTools pada tab Network dengan filter Fetch/XHR.
 ```json
 {
   "sukses": true,
+  "pesan": "Panitia berhasil ditambahkan.",
+  "insertId": 1,
+  "data": {
+    "id": 1,
+    "nama": "Budi",
+    "nim": "42530001",
+    "divisi": "Acara",
+    "jabatan": "Anggota",
+    "jenis_kelamin": "Laki-laki",
+    "event_id": 1
+  }
   "pesan": "Tugas berhasil ditambahkan.",
   "data": {
     "id": 21,
@@ -434,6 +478,14 @@ DevTools pada tab Network dengan filter Fetch/XHR.
 ```json
 {
   "sukses": true,
+  "pesan": "Panitia berhasil diperbarui.",
+  "data": {
+    "id": 1,
+    "nama": "Budi",
+    "nim": "42530001",
+    "divisi": "Acara",
+    "jabatan": "Koordinator",
+    "jenis_kelamin": "Laki-laki",
   "pesan": "Tugas berhasil diperbarui.",
   "data": {
     "id": 21,
@@ -453,6 +505,7 @@ DevTools pada tab Network dengan filter Fetch/XHR.
 ```json
 {
   "sukses": true,
+  "pesan": "Panitia berhasil dihapus."
   "pesan": "Tugas berhasil dihapus.",
   "data": null
 }
@@ -463,6 +516,10 @@ DevTools pada tab Network dengan filter Fetch/XHR.
 ```json
 {
   "sukses": false,
+  "pesan": "Panitia tidak ditemukan."
+}
+```
+
   "pesan": "Tugas tidak ditemukan."
 }
 ```

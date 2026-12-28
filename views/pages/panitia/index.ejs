@@ -3,7 +3,54 @@
 
 <div class="top-bar">
   <h1>Panitia</h1>
-  <a href="<%= base %>/create" class="btn btn-primary">+ Tambah Panitia</a>
+    <button type="button" class="btn btn-primary" id="tambahPanitia">
+    + Tambah Panitia
+  </button>
+</div>
+
+<!-- FITUR 5: FORM TAMBAH DAN EDIT PANITIA -->
+<div id="formPanitia" hidden>
+    <h2 id="judulForm">Tambah Panitia</h2>
+
+    <p id="pesanForm"></p>
+
+    <form class="form" data-validation-form>
+
+        <input type="hidden" name="id">
+
+        <label>Nama Lengkap</label>
+        <input type="text" name="nama" maxlength="100" required>
+        <small class="error-message" data-error="nama"></small>
+
+        <label>NIM</label>
+        <input type="text" name="nim" maxlength="20" required>
+        <small class="error-message" data-error="nim"></small>
+
+        <label>Divisi</label>
+        <input type="text" name="divisi" required>
+        <small class="error-message" data-error="divisi"></small>
+
+        <label>Jabatan</label>
+        <input type="text" name="jabatan" required>
+        <small class="error-message" data-error="jabatan"></small>
+
+        <label>Jenis Kelamin</label>
+        <select name="jenis_kelamin" required>
+            <option value="Laki-laki">Laki-laki</option>
+            <option value="Perempuan">Perempuan</option>
+        </select>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                Simpan
+            </button>
+
+            <button type="button" class="btn" id="batalPanitia">
+                Batal
+            </button>
+        </div>
+
+    </form>
 </div>
 
 <% if (msg === 'created') { %><div class="alert success">Panitia berhasil ditambahkan.</div><% } %>
@@ -11,7 +58,8 @@
 <% if (msg === 'deleted') { %><div class="alert success">Panitia berhasil dihapus.</div><% } %>
 
 <!-- FITUR 4: LIVE SEARCH -->
-<div class="filter">
+<div class="filter" id="panitiaFilter"
+      data-api="/api<%= base %>">
   <input
     type="text"
     id="searchPanitia"
@@ -20,39 +68,36 @@
   <button type="button" class="btn" id="resetSearch">Reset</button>
 </div>
 
-<p id="noSearchResult" style="display: none;">
-  Data Panitia tidak ditemukan.
-</p>
+<!-- FITUR 6: UI STATE PANITIA -->
+<div id="panitiaStatus" class="panitia-status" role="status">
 
-<% if (panitia.length === 0) { %>
-  <div class="empty">Belum ada panitia</div>
-<% } else { %>
-  <div class="table-wrap">
+    <span id="panitiaSpinner" class="panitia-spinner" hidden></span>
+
+    <span id="noSearchResult">Siap memuat data panitia.</span>
+
+    <button type="button" id="retryPanitia" class="btn btn-sm" hidden>
+        Coba Lagi
+    </button>
+
+</div>
+
+<div class="table-wrap">
     <table>
-      <thead>
-        <tr><th>No</th><th>Nama</th><th>NIM</th><th>Divisi</th><th>Jabatan</th><th>Jenis Kelamin</th><th>Aksi</th></tr>
-      </thead>
-      <tbody>
-        <% panitia.forEach((p, i) => { %>
-          <tr data-panitia-row>
-            <td><%= i + 1 %></td>
-            <td><%= p.nama %></td>
-            <td><%= p.nim %></td>
-            <td><%= p.divisi %></td>
-            <td><%= p.jabatan %></td>
-            <td><%= p.jenis_kelamin %></td>
-            <td class="aksi">
-              <a href="<%= base %>/<%= p.id %>/edit" class="btn btn-sm">Edit</a>
-            <form method="POST" action="<%= base %>/<%= p.id %>/delete" data-delete-form>
-              <button type="submit" class="btn btn-sm btn-danger" data-delete-button>Hapus</button>
-            </form>
-            </td>
-          </tr>
-        <% }) %>
-      </tbody>
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Nama</th>
+                <th>NIM</th>
+                <th>Divisi</th>
+                <th>Jabatan</th>
+                <th>Jenis Kelamin</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+
+        <tbody id="panitiaTableBody"></tbody>
     </table>
-  </div>
-<% } %>
+</div>
 
 <!-- FITUR 1: CUSTOM MODAL -->
 <div id="panitiaModal" class="panitia-modal" aria-hidden="true">

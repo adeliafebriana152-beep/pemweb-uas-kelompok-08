@@ -5,6 +5,7 @@ const eventRoutes = require('./routes/eventRoutes');
 const eventApiRoutes = require('./routes/eventApiRoutes');
 const pesertaRoutes = require('./routes/pesertaRoutes');
 const panitiaRoutes = require('./routes/panitiaRoutes');
+const apiPanitiaRoutes = require('./routes/apiPanitiaRoutes');
 const tugasRoutes = require('./routes/tugasRoutes');
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -14,6 +15,7 @@ app.set('views', path.join(__dirname, 'views'));
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
+app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
 const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -35,6 +37,7 @@ app.get('/', (req, res) => res.redirect('/event'));
 app.use('/event', eventRoutes);
 app.use('/event/:eventId/peserta', pesertaRoutes);
 app.use('/event/:eventId/panitia', panitiaRoutes);
+app.use('/api/event/:eventId/panitia', apiPanitiaRoutes);
 app.use('/event/:eventId/task', tugasRoutes);
 app.use('/api/event', eventApiRoutes);
 
