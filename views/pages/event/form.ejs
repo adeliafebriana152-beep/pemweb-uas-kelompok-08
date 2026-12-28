@@ -1,231 +1,263 @@
-<%- include('../../partials/header') %>
 
-<section class="event-module">
-  <div class="event-heading event-form-heading">
-    <a href="/event" class="back-link">&larr; Semua Event</a>
-    <h1><%= title %></h1>
-    <p>Lengkapi informasi event sebelum menyimpan.</p>
-  </div>
+<div id="event-form-modal"
+     class="event-modal"
+     hidden>
 
-<% if (errors.length > 0) { %>
-    <div class="alert error" role="alert">
-      <ul>
-        <% errors.forEach(err => { %><li><%= err %></li><% }) %>
-      </ul>
-    </div>
-  <% } %>
+    <div class="event-dialog-wide"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="event-form-title">
 
-  <div class="event-form-layout">
+        <div class="event-heading event-form-heading">
 
-  <form id="event-form"
-        method="POST"
-        action="<%= action %>"
-        class="form event-form">
-
-    <div class="event-field">
-        <label for="event-judul">Judul</label>
-        <input type="text"
-               id="event-judul"
-               name="judul"
-               maxlength="150"
-               value="<%= event.judul || '' %>"
-               required
-               aria-describedby="error-judul">
-        
-        <p id="error-judul"
-            class="event-field-message"
-            aria-live="polite"></p>
-    </div>
-
-    <div class="event-field">
-        <label for="event-deskripsi">Deskripsi (Opsional)</label>
-        <textarea id="event-deskripsi"
-                  name="deskripsi"
-                  rows="4"
-                  maxlength="16000"
-                  aria-describedby="error-deskripsi"><%= event.deskripsi || '' %></textarea>
-        <p id="error-deskripsi"
-            class="event-field-message"
-            aria-live="polite"></p>
-    </div>
-
-    <div class="event-field">
-        <label for="event-kategori">Kategori</label>
-        <select id="event-kategori"
-                name="kategori"
-                required
-                aria-describedby="error-kategori">
-            <% KATEGORI.forEach(k => { %>
-                <option value="<%= k %>" <%= event.kategori === k ? 'selected' : '' %>>
-                    <%= k %>
-                </option>
-            <% }) %>
-        </select>
-        <p id="error-kategori"
-            class="event-field-message"
-            aria-live="polite"></p>
-    </div>
-
-       <div class="row">
-
-            <div class="event-field">
-
-                <label for="event-tanggal">Tanggal</label>
-
-                <input id="event-tanggal"
-                       type="date"
-                       name="tanggal"
-                       min="1000-01-01"
-                       max="9999-12-31"
-                       value="<%= event.tanggal ? String(event.tanggal).slice(0, 10) : '' %>"
-                       required
-                       aria-describedby="error-tanggal">
-
-                <p id="error-tanggal"
-                   class="event-field-message"
-                   aria-live="polite"></p>
-
-            </div>
-
-            <div class="event-field">
-
-                <label for="event-waktu">Waktu</label>
-
-                <input id="event-waktu"
-                       type="time"
-                       name="waktu"
-                       value="<%= event.waktu ? String(event.waktu).slice(0, 5) : '' %>"
-                       required
-                       aria-describedby="error-waktu">
-
-                <p id="error-waktu"
-                   class="event-field-message"
-                   aria-live="polite"></p>
-            </div>
-
-        </div>
-
-        <div class="event-field">
-
-            <label for="event-lokasi">Lokasi</label>
-
-            <input id="event-lokasi"
-                   type="text"
-                   name="lokasi"
-                   maxlength="255"
-                   value="<%= event.lokasi || '' %>"
-                   required
-                   aria-describedby="error-lokasi">
-
-            <p id="error-lokasi"
-               class="event-field-message"
-               aria-live="polite"></p>
-
-        </div>
-
-        <div class="row">
-
-            <div class="event-field">
-
-                <label for="event-kuota">Kuota</label>
-
-                <input id="event-kuota"
-                       type="number"
-                       name="kuota"
-                       min="1"
-                       max="4294967295"
-                       step="1"
-                       value="<%= event.kuota || '' %>"
-                       required
-                       aria-describedby="error-kuota">
-
-                <p id="error-kuota"
-                   class="event-field-message"
-                   aria-live="polite"></p>
-
-            </div>
-
-            <div class="event-field">
-
-                <label for="event-form-status">Status</label>
-
-                <select id="event-form-status"
-                        name="status"
-                        required
-                        aria-describedby="error-status">
-
-                    <% STATUS.forEach(s => { %>
-
-                        <option value="<%= s %>"
-                            <%= event.status === s ? 'selected' : '' %>>
-                            <%= s.charAt(0).toUpperCase() + s.slice(1) %>
-                        </option>
-
-                    <% }) %>
-
-                </select>
-
-                <p id="error-status"
-                   class="event-field-message"
-                   aria-live="polite"></p>
-
-            </div>
-
-        </div>
-
-        <p id="event-form-summary"
-           class="event-form-summary"
-           role="status"
-           aria-live="polite"></p>
-
-        <div class="form-actions">
-
-            <button type="submit" class="btn btn-primary">
-                Simpan
+            <button type="button"
+                    id="event-form-close"
+                    class="event-modal-close"
+                    aria-label="Tutup form">
+                &times;
             </button>
 
-            <a href="/event" class="btn">Batal</a>
+            <h1 id="event-form-title">Tambah Event</h1>
+
+            <p>Lengkapi informasi event sebelum menyimpan.</p>
 
         </div>
 
-    </form>
-    <aside class="event-preview"
-       aria-labelledby="event-preview-heading">
+        <div id="event-form-error"
+             class="alert error event-api-error"
+             role="alert"
+             hidden>
+        </div>
 
-    <h2 id="event-preview-heading">Pratinjau Event</h2>
+        <div class="event-form-layout">
 
-    <span id="preview-status" class="badge badge-dibuka">
-        Dibuka
-    </span>
+            <form id="event-form"
+                  class="form event-form"
+                  novalidate>
 
-    <h3 id="preview-judul">Judul event</h3>
+                <input type="hidden"
+                       id="event-id"
+                       name="id">
 
-    <p id="preview-deskripsi">
-        Deskripsi event belum diisi.
-    </p>
+                <div class="event-field">
 
-    <dl class="event-details">
+                    <label for="event-judul">Judul</label>
 
-        <dt>Kategori</dt>
-        <dd id="preview-kategori">-</dd>
+                    <input type="text"
+                           id="event-judul"
+                           name="judul"
+                           maxlength="150"
+                           required
+                           aria-describedby="error-judul">
 
-        <dt>Tanggal</dt>
-        <dd id="preview-tanggal">-</dd>
+                    <p id="error-judul"
+                       class="event-field-message"
+                       aria-live="polite"></p>
 
-        <dt>Waktu</dt>
-        <dd id="preview-waktu">-</dd>
+                </div>
 
-        <dt>Lokasi</dt>
-        <dd id="preview-lokasi">-</dd>
+                <div class="event-field">
 
-        <dt>Kuota</dt>
-        <dd id="preview-kuota">-</dd>
-    </dl>
-</aside>
+                    <label for="event-deskripsi">
+                        Deskripsi (Opsional)
+                    </label>
+
+                    <textarea id="event-deskripsi"
+                              name="deskripsi"
+                              rows="4"
+                              maxlength="16000"
+                              aria-describedby="error-deskripsi"></textarea>
+
+                    <p id="error-deskripsi"
+                       class="event-field-message"
+                       aria-live="polite"></p>
+
+                </div>
+
+                <div class="event-field">
+
+                    <label for="event-kategori">Kategori</label>
+
+                    <select id="event-kategori"
+                            name="kategori"
+                            required
+                            aria-describedby="error-kategori">
+
+                        <option value="">Pilih kategori</option>
+                        <option value="Akademik">Akademik</option>
+                        <option value="Non-Akademik">Non-Akademik</option>
+
+                    </select>
+
+                    <p id="error-kategori"
+                       class="event-field-message"
+                       aria-live="polite"></p>
+
+                </div>
+
+                <div class="row">
+
+                    <div class="event-field">
+
+                        <label for="event-tanggal">Tanggal</label>
+
+                        <input id="event-tanggal"
+                               type="date"
+                               name="tanggal"
+                               min="1000-01-01"
+                               max="9999-12-31"
+                               required
+                               aria-describedby="error-tanggal">
+
+                        <p id="error-tanggal"
+                           class="event-field-message"
+                           aria-live="polite"></p>
+
+                    </div>
+
+                    <div class="event-field">
+
+                        <label for="event-waktu">Waktu</label>
+
+                        <input id="event-waktu"
+                               type="time"
+                               name="waktu"
+                               required
+                               aria-describedby="error-waktu">
+
+                        <p id="error-waktu"
+                           class="event-field-message"
+                           aria-live="polite"></p>
+
+                    </div>
+
+                </div>
+
+                <div class="event-field">
+
+                    <label for="event-lokasi">Lokasi</label>
+
+                    <input id="event-lokasi"
+                           type="text"
+                           name="lokasi"
+                           maxlength="255"
+                           required
+                           aria-describedby="error-lokasi">
+
+                    <p id="error-lokasi"
+                       class="event-field-message"
+                       aria-live="polite"></p>
+
+                </div>
+
+                <div class="row">
+
+                    <div class="event-field">
+
+                        <label for="event-kuota">Kuota</label>
+
+                        <input id="event-kuota"
+                               type="number"
+                               name="kuota"
+                               min="1"
+                               max="4294967295"
+                               step="1"
+                               required
+                               aria-describedby="error-kuota">
+
+                        <p id="error-kuota"
+                           class="event-field-message"
+                           aria-live="polite"></p>
+
+                    </div>
+
+                    <div class="event-field">
+
+                        <label for="event-form-status">Status</label>
+
+                        <select id="event-form-status"
+                                name="status"
+                                required
+                                aria-describedby="error-status">
+
+                            <option value="dibuka">Dibuka</option>
+                            <option value="ditutup">Ditutup</option>
+                            <option value="selesai">Selesai</option>
+
+                        </select>
+
+                        <p id="error-status"
+                           class="event-field-message"
+                           aria-live="polite"></p>
+
+                    </div>
+
+                </div>
+
+                <p id="event-form-summary"
+                   class="event-form-summary"
+                   role="status"
+                   aria-live="polite"></p>
+
+                <div id="event-form-loading"
+                     class="event-form-loading"
+                     role="status"
+                     hidden>
+
+                    <span class="event-spinner"
+                          aria-hidden="true"></span>
+
+                    <span>Sedang memproses data...</span>
+
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit"
+                            id="event-form-submit"
+                            class="btn btn-primary">
+                        Simpan
+                    </button>
+                    
+                    <button type="button"
+                            id="event-form-cancel"
+                            class="btn">
+                        Batal
+                    </button>
+                </div>
+            </form>
+            <aside class="event-preview"
+                   aria-labelledby="event-preview-heading">
+
+                <h2 id="event-preview-heading">
+                    Pratinjau Event
+                </h2>
+
+                <span id="preview-status"
+                      class="badge badge-dibuka">
+                    Dibuka
+                </span>
+
+                <h3 id="preview-judul">Judul event</h3>
+
+                <p id="preview-deskripsi">
+                    Deskripsi event belum diisi.
+                </p>
+
+                <dl class="event-details">
+
+                    <dt>Kategori</dt>
+                    <dd id="preview-kategori">-</dd>
+                    <dt>Tanggal</dt>
+                    <dd id="preview-tanggal">-</dd>
+                    <dt>Waktu</dt>
+                    <dd id="preview-waktu">-</dd>
+                    <dt>Lokasi</dt>
+                    <dd id="preview-lokasi">-</dd>
+                    <dt>Kuota</dt>
+                    <dd id="preview-kuota">-</dd>
+                </dl>
+            </aside>
+        </div>
+    </div>
 </div>
-
-</section>
-
-<script type="module" src="/js/modul-event.js"></script>
-
-<%- include('../../partials/footer') %>
