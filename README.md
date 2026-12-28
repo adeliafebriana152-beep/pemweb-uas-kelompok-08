@@ -236,6 +236,133 @@ aplikasi, antara lain:
 Setiap modul menerapkan teknik tersebut sesuai kebutuhan
 dan fitur yang dikembangkan.
 
+### 7.2 Modul Panitia - Emilia
+## Modul Panitia – Milestone 2
+
+**Penanggung Jawab:** [Gusti Ayu Emilia Artika] ([42530023])
+
+### 1. Pengembangan Fitur
+
+| Berkas | Fitur yang Diimplementasikan |
+|---|---|
+| `models/panitiaModel.js` | Mengembangkan pencarian berdasarkan nama, NIM, divisi, dan jabatan menggunakan `LIKE ?`. |
+| `controllers/panitiaController.js` | Menambahkan fungsi CRUD REST API, validasi server, respons JSON, dan HTTP status code. |
+| `routes/apiPanitiaRoutes.js` | Mendefinisikan lima endpoint REST API Panitia. |
+| `app.js` | Mendaftarkan route REST API Panitia dan menggunakan `express.json()`. |
+| `public/js/modul-panitia.js` | Menerapkan CRUD tanpa reload menggunakan Fetch API, live search dengan debounce, manipulasi DOM, 5 UI State, dan anti-double submit. |
+| `views/pages/panitia/index.ejs` | Menggabungkan tabel dan form Tambah serta Edit dalam satu halaman. |
+| `public/css/style.css` | Menambahkan tampilan UI State dan spinner loading khusus modul Panitia. |
+
+Fitur Milestone 1 seperti Custom Modal, Event Delegation, dan Validasi Regex Real-Time tetap dipertahankan.
+
+### 2. Kontrak REST API
+
+| Method | Endpoint | Keterangan | Status Code |
+|---|---|---|---|
+| GET | `/api/event/:eventId/panitia?q=...` | Menampilkan dan mencari data panitia | 200, 404, 500 |
+| GET | `/api/event/:eventId/panitia/:id` | Menampilkan detail panitia | 200, 404, 500 |
+| POST | `/api/event/:eventId/panitia` | Menambahkan panitia | 201, 400, 404, 500 |
+| PUT | `/api/event/:eventId/panitia/:id` | Memperbarui panitia | 200, 400, 404, 500 |
+| DELETE | `/api/event/:eventId/panitia/:id` | Menghapus panitia | 200, 404, 500 |
+
+Parameter `eventId` digunakan untuk menentukan event, sedangkan parameter `q` bersifat opsional untuk pencarian data panitia.
+
+#### Contoh Request Body POST dan PUT
+
+```json
+{
+  "nama": "Budi",
+  "nim": "42530001",
+  "divisi": "Acara",
+  "jabatan": "Anggota",
+  "jenis_kelamin": "Laki-laki"
+}
+```
+
+#### Contoh Respons GET Daftar (200 OK)
+
+```json
+{
+  "sukses": true,
+  "pesan": "Data berhasil dimuat.",
+  "total": 0,
+  "data": []
+}
+```
+
+#### Contoh Respons GET Detail (200 OK)
+
+```json
+{
+  "sukses": true,
+  "data": {
+    "id": 1,
+    "nama": "Budi",
+    "nim": "42530001",
+    "divisi": "Acara",
+    "jabatan": "Anggota",
+    "jenis_kelamin": "Laki-laki",
+    "event_id": 1
+  }
+}
+```
+
+#### Contoh Respons POST (201 Created)
+
+```json
+{
+  "sukses": true,
+  "pesan": "Panitia berhasil ditambahkan.",
+  "insertId": 1,
+  "data": {
+    "id": 1,
+    "nama": "Budi",
+    "nim": "42530001",
+    "divisi": "Acara",
+    "jabatan": "Anggota",
+    "jenis_kelamin": "Laki-laki",
+    "event_id": 1
+  }
+}
+```
+
+#### Contoh Respons PUT (200 OK)
+
+```json
+{
+  "sukses": true,
+  "pesan": "Panitia berhasil diperbarui.",
+  "data": {
+    "id": 1,
+    "nama": "Budi",
+    "nim": "42530001",
+    "divisi": "Acara",
+    "jabatan": "Koordinator",
+    "jenis_kelamin": "Laki-laki",
+    "event_id": 1
+  }
+}
+```
+
+#### Contoh Respons DELETE (200 OK)
+
+```json
+{
+  "sukses": true,
+  "pesan": "Panitia berhasil dihapus."
+}
+```
+
+#### Contoh Respons Error (404 Not Found)
+
+```json
+{
+  "sukses": false,
+  "pesan": "Panitia tidak ditemukan."
+}
+```
+
+
 ## 7. Panduan Instalasi Lokal
 
 ### Prasyarat
