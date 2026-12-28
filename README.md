@@ -238,119 +238,140 @@ aplikasi, antara lain:
 Setiap modul menerapkan teknik tersebut sesuai kebutuhan
 dan fitur yang dikembangkan.
 
-### 7.3 Modul Peserta - Sisilia
-**Penanggung Jawab:** Sisilia (42530010)
-#### 1. Pengembangan Fitur
+## 7. MILESTONE 2 – INTEGRASI RESTFUL JSON API DAN FETCH API
 
-| Berkas | Fitur yang Diimplementasikan |
-|---|---|
-| `app.js` | Mengaktifkan middleware `express.json()` serta mendaftarkan router REST API `/api/peserta` dan penanganan error JSON agar terpisah dari rute halaman EJS. |
-| `routes/apipesertaRouters.js` | Mendefinisikan lima endpoint RESTful JSON API (`GET`, `GET /:id`, `POST`, `PUT /:id`, `DELETE /:id`) menggunakan Prepared Statement (`?`), validasi server, amplop JSON konsisten, dan status HTTP yang sesuai. |
-| `routes/pesertaRoutes.js` | Menyesuaikan rute halaman EJS modul peserta agar tetap berjalan berdampingan dengan endpoint JSON API. |
-| `public/js/modul-peserta.js` | Menerapkan CRUD tanpa reload (*zero-reload*) menggunakan Fetch API (`async/await`), penanganan error dengan `try...catch...finally`, pemeriksaan `res.ok`, 5 UI State (*Idle, Loading, Success, Empty, Error + Retry*), anti-double submit, pencarian *live search* dengan *debounce*, serta render data aman menggunakan `DocumentFragment`, `textContent`, dan `replaceChildren()`. |
+Milestone 2 merupakan kelanjutan dari Milestone 1 dengan
+mengintegrasikan antarmuka frontend, backend Express.js,
+dan database MySQL melalui RESTful JSON API.
 
-Fitur Milestone 1 seperti Custom Modal, Event Delegation, dan Validasi Regex Real-Time tetap dipertahankan.
+Seluruh operasi pengelolaan data dikembangkan menggunakan
+Fetch API dan async/await untuk mendukung operasi CRUD,
+pencarian, dan filter tanpa reload halaman secara penuh.
 
-#### 2. Kontrak REST API
+Base URL: `http://localhost:3000`
 
-| Method | Endpoint | Keterangan | Status Code |
-|---|---|---|---|
-| GET | `/api/peserta?q=...` | Mengambil dan mencari daftar peserta | 200, 500 |
-| GET | `/api/peserta/:id` | Mengambil detail satu peserta | 200, 400, 404, 500 |
-| POST | `/api/peserta` | Menambahkan data peserta baru | 201, 400, 500 |
-| PUT | `/api/peserta/:id` | Memperbarui data peserta berdasarkan ID | 200, 400, 404, 500 |
-| DELETE | `/api/peserta/:id` | Menghapus data peserta berdasarkan ID | 200, 400, 404, 500 |
+Request POST dan PUT menggunakan header
+`Content-Type: application/json`.
 
-Parameter `q` bersifat opsional untuk pencarian data berdasarkan nama atau email menggunakan `LIKE ?`.
+Contoh respons JSON berikut bersifat ilustratif. Beberapa
+objek data disingkat agar mudah dibaca. Respons sebenarnya
+mengikuti implementasi API dan isi database.
 
-##### Contoh Request Body POST dan PUT
+### 7.1 Modul Event – Adelia
 
-```json
-{
-  "nama": "Budi Santoso",
-  "email": "budi@mail.com"
-}
-```
-
-##### Contoh Respons GET Daftar (200 OK)
-### 7.2 Modul Panitia - Emilia
-## Modul Panitia – Milestone 2
-
-**Penanggung Jawab:** [Gusti Ayu Emilia Artika] ([42530023])
-## 7. Implementasi Milestone 2 – Integrasi RESTful JSON API dan Fetch API ##
-Milestone 2 melanjutkan pengembangan frontend pada Milestone 1 dengan menghubungkan antarmuka aplikasi ke RESTful JSON API. Modul Event menggunakan Express.js dan MySQL sebagai backend serta Fetch API sebagai sarana komunikasi asinkron antara frontend dan backend.
-
-### 7.1 Modul Event - Adelia
-
-**Nama:** Made Adelia Febriana  
+**Penanggung Jawab:** Made Adelia Febriana  
 **NIM:** 42530007  
 **Branch:** `feature/api-event-adel`
 
-Pada Milestone 2, modul Event dikembangkan menggunakan
-RESTful JSON API berbasis Express.js dan Fetch API untuk
-mendukung operasi CRUD tanpa reload halaman.
+#### Pengembangan Fitur
 
-#### RESTful JSON API
+| Berkas | Fungsi |
+|---|---|
+| `models/eventModel.js` | Operasi CRUD database menggunakan prepared statement |
+| `controllers/eventApiController.js` | Pengelolaan respons REST API |
+| `controllers/eventController.js` | Rendering halaman Event |
+| `middlewares/eventValidation.js` | Validasi input dan ID pada server |
+| `routes/eventApiRoutes.js` | Endpoint REST API Event |
+| `routes/eventRoutes.js` | Route halaman Event |
+| `public/js/modul-event.js` | Fetch API, Zero Reload, dan UI State |
+| `views/pages/event/index.ejs` | Daftar Event |
+| `views/pages/event/form.ejs` | Reusable modal form |
+| `public/css/style.css` | Tampilan antarmuka Event |
+
+#### Kontrak REST API Event
 
 | Method | Endpoint | Fungsi | HTTP Status |
 |---|---|---|---|
-| GET | `/api/event` | Daftar event | 200, 500 |
-| GET | `/api/event/:id` | Detail event | 200, 404, 500 |
-| POST | `/api/event` | Tambah event | 201, 400, 500 |
-| PUT | `/api/event/:id` | Edit event | 200, 400, 404, 500 |
-| DELETE | `/api/event/:id` | Hapus event | 200, 404, 409, 500 |
+| GET | `/api/event` | Mengambil daftar event | 200, 500 |
+| GET | `/api/event/:id` | Mengambil detail event | 200, 404, 500 |
+| POST | `/api/event` | Menambah event | 201, 400, 500 |
+| PUT | `/api/event/:id` | Memperbarui event | 200, 400, 404, 500 |
+| DELETE | `/api/event/:id` | Menghapus event | 200, 404, 409, 500 |
 
-Endpoint GET mendukung parameter `q` untuk pencarian
-dan `status` untuk filter event.
+Parameter `q` digunakan untuk pencarian berdasarkan judul,
+kategori, lokasi, atau deskripsi. Parameter `status`
+digunakan untuk menyaring status event.
 
-Penanggung jawab: Made Adelia Febriana (42530007).
-### 7.3 Modul Tugas - Catherine
+Contoh: `/api/event?q=seminar&status=dibuka`
 
-*Nama:* Catherine Soenarjo  
-*NIM:* 42530026
-*Branch:* feature/api-tugas-catherine
+#### Contoh Request Body POST dan PUT
 
-### 1. Pengembangan Fitur
+```json
+{
+  "judul": "Seminar Teknologi",
+  "deskripsi": "Seminar teknologi digital",
+  "kategori": "Akademik",
+  "tanggal": "2027-01-15",
+  "waktu": "09:00",
+  "lokasi": "Kampus",
+  "kuota": 100,
+  "status": "dibuka"
+}
+```
 
-| Berkas | Fitur yang Diimplementasikan |
+#### Contoh Response JSON
+
+| Operasi | Response |
 |---|---|
-| `models/panitiaModel.js` | Mengembangkan pencarian berdasarkan nama, NIM, divisi, dan jabatan menggunakan `LIKE ?`. |
-| `controllers/panitiaController.js` | Menambahkan fungsi CRUD REST API, validasi server, respons JSON, dan HTTP status code. |
-| `routes/apiPanitiaRoutes.js` | Mendefinisikan lima endpoint REST API Panitia. |
-| `app.js` | Mendaftarkan route REST API Panitia dan menggunakan `express.json()`. |
-| `public/js/modul-panitia.js` | Menerapkan CRUD tanpa reload menggunakan Fetch API, live search dengan debounce, manipulasi DOM, 5 UI State, dan anti-double submit. |
-| `views/pages/panitia/index.ejs` | Menggabungkan tabel dan form Tambah serta Edit dalam satu halaman. |
-| `public/css/style.css` | Menambahkan tampilan UI State dan spinner loading khusus modul Panitia. |
+| GET Daftar (200) | `{"sukses":true,"pesan":"Data event berhasil dimuat.","total":0,"data":[]}` |
+| GET Detail (200) | `{"sukses":true,"pesan":"Detail event berhasil dimuat.","data":{"id":1,"judul":"Seminar Teknologi"}}` |
+| POST (201) | `{"sukses":true,"pesan":"Event berhasil ditambahkan.","insertId":1,"data":{"id":1,"judul":"Seminar Teknologi"}}` |
+| PUT (200) | `{"sukses":true,"pesan":"Event berhasil diperbarui.","data":{"id":1,"kuota":120}}` |
+| DELETE (200) | `{"sukses":true,"pesan":"Event berhasil dihapus.","data":{"id":1}}` |
 
-Fitur Milestone 1 seperti Custom Modal, Event Delegation, dan Validasi Regex Real-Time tetap dipertahankan.
-| `models/tugasModel.js` | Menambahkan pencarian data berdasarkan nama tugas menggunakan `LIKE ?` dan prepared statement. |
-| `controllers/tugasController.js` | Menyesuaikan render halaman dan menggunakan kembali fungsi validasi backend. |
-| `controllers/api/apiTugasController.js` | Menangani operasi CRUD melalui REST API dengan respons JSON yang konsisten, validasi server, dan HTTP status code yang sesuai. |
-| `routes/api/apiTugas.js` | Mendefinisikan lima endpoint REST API dan menangani kesalahan server. |
-| `public/js/modul-tugas.js` | Menerapkan CRUD tanpa reload menggunakan Fetch API dan `async/await`, penanganan error dengan `try...catch...finally`, pemeriksaan `res.ok`, 5 UI State, anti-double submit, live search dengan debounce, filter otomatis, serta render data menggunakan `DocumentFragment`, `textContent`, dan `replaceChildren()`. |
-| `main-task.ejs` dan `form.ejs` | Menggabungkan tampilan daftar dan formulir menggunakan EJS `include` serta mengatur tampilannya melalui manipulasi DOM. |
-| `public/css/style.css` | Menambahkan tampilan loading dan menyesuaikan tampilan formulir serta tombol ketika proses berlangsung. |
+Contoh respons error 404:
 
-Fitur Milestone 1 seperti Custom Modal, Event Delegation, Validasi Regex Real-Time, dan Toast Notification tetap dipertahankan.
+```json
+{
+  "sukses": false,
+  "pesan": "Event tidak ditemukan."
+}
+```
 
-### 2. Kontrak REST API
+#### Integrasi Frontend
 
-| Method | Endpoint | Keterangan | Status Code |
+- CRUD menggunakan Fetch API dan async/await.
+- Live search menggunakan debounce 350 ms.
+- Filter status melalui query parameter API.
+- Reusable modal untuk tambah dan edit event.
+- Implementasi lima UI State.
+- Pencegahan double submit.
+- DocumentFragment dan replaceChildren.
+- Pemeriksaan hari libur nasional pada tanggal event.
+
+### 7.2 Modul Panitia – Emilia
+
+**Penanggung Jawab:** Gusti Ayu Emilia Artika  
+**NIM:** 42530023  
+**Branch:** `feature/api-panitia-emilia`
+
+#### Pengembangan Fitur
+
+| Berkas | Fungsi |
+|---|---|
+| `models/panitiaModel.js` | Operasi CRUD dan pencarian panitia |
+| `controllers/panitiaController.js` | Validasi dan pengelolaan REST API |
+| `routes/apiPanitiaRoutes.js` | Endpoint REST API Panitia |
+| `routes/panitiaRoutes.js` | Route halaman Panitia |
+| `public/js/modul-panitia.js` | Fetch API, Zero Reload, dan UI State |
+| `views/pages/panitia/index.ejs` | Daftar dan form Panitia |
+| `public/css/style.css` | Tampilan antarmuka |
+
+#### Kontrak REST API Panitia
+
+| Method | Endpoint | Fungsi | HTTP Status |
 |---|---|---|---|
-| GET | `/api/event/:eventId/panitia?q=...` | Menampilkan dan mencari data panitia | 200, 404, 500 |
-| GET | `/api/event/:eventId/panitia/:id` | Menampilkan detail panitia | 200, 404, 500 |
-| POST | `/api/event/:eventId/panitia` | Menambahkan panitia | 201, 400, 404, 500 |
-| PUT | `/api/event/:eventId/panitia/:id` | Memperbarui panitia | 200, 400, 404, 500 |
-| DELETE | `/api/event/:eventId/panitia/:id` | Menghapus panitia | 200, 404, 500 |
+| GET | `/api/event/:eventId/panitia` | Daftar panitia | 200, 404, 500 |
+| GET | `/api/event/:eventId/panitia/:id` | Detail panitia | 200, 404, 500 |
+| POST | `/api/event/:eventId/panitia` | Tambah panitia | 201, 400, 404, 500 |
+| PUT | `/api/event/:eventId/panitia/:id` | Edit panitia | 200, 400, 404, 500 |
+| DELETE | `/api/event/:eventId/panitia/:id` | Hapus panitia | 200, 404, 500 |
 
-Parameter `eventId` digunakan untuk menentukan event, sedangkan parameter `q` bersifat opsional untuk pencarian data panitia.
-| GET | `/api/tugas?event_id=1&q=...` | Mengambil dan mencari daftar tugas | 200, 400, 404, 500 |
-| GET | `/api/tugas/:id?event_id=1` | Mengambil detail tugas | 200, 400, 404, 500 |
-| POST | `/api/tugas?event_id=1` | Menambahkan tugas | 201, 400, 404, 500 |
-| PUT | `/api/tugas/:id?event_id=1` | Memperbarui tugas | 200, 400, 404, 500 |
-| DELETE | `/api/tugas/:id?event_id=1` | Menghapus tugas | 200, 400, 404, 500 |
+Parameter `eventId` menentukan event, sedangkan parameter
+`q` digunakan untuk pencarian berdasarkan nama, NIM,
+divisi, dan jabatan.
 
-Parameter `event_id` wajib disertakan untuk menentukan event yang dipilih. Parameter `q`, `divisi`, dan `status` bersifat opsional untuk pencarian dan filter data.
+Contoh: `/api/event/1/panitia?q=Budi`
 
 #### Contoh Request Body POST dan PUT
 
@@ -361,75 +382,148 @@ Parameter `event_id` wajib disertakan untuk menentukan event yang dipilih. Param
   "divisi": "Acara",
   "jabatan": "Anggota",
   "jenis_kelamin": "Laki-laki"
-    "judul": "Seminar Teknologi",
-    "deskripsi": "Seminar teknologi digital",
-    "kategori": "Akademik",
-    "tanggal": "2027-01-15",
-    "waktu": "09:00",
-    "lokasi": "Kampus",
-    "kuota": 100,
-    "status": "dibuka"
 }
 ```
 
 #### Contoh Response JSON
 
-**200 OK**
-
-```json
-{
-    "sukses": true,
-    "pesan": "Data event berhasil dimuat.",
-    "total": 0,
-    "data": []
-}
-```
-
-**404 Not Found**
-
-```json
-{
-    "sukses": false,
-    "pesan": "Event tidak ditemukan."
-}
-```
-
-#### Fetch API dan Zero Reload
-
-- Operasi CRUD menggunakan Fetch API dan async/await.
-- Live search menggunakan debounce 350 ms.
-- Filter status melalui query parameter API.
-- Reusable modal untuk tambah dan edit event.
-- Pemeriksaan response.ok dan penanganan error.
-- DocumentFragment dan replaceChildren untuk pembaruan tabel.
-- Pencegahan double submit.
-
-#### Lima UI State
-
-| State | Implementasi |
+| Operasi | Response |
 |---|---|
-| Idle | Kondisi awal sebelum data dimuat |
-| Loading | Spinner saat request berlangsung |
-| Success | Data berhasil ditampilkan |
-| Empty | Data tidak tersedia |
-| Error | Pesan kesalahan dan tombol Coba Lagi |
+| GET Daftar (200) | `{"sukses":true,"pesan":"Data berhasil dimuat.","total":0,"data":[]}` |
+| GET Detail (200) | `{"sukses":true,"pesan":"Data berhasil dimuat.","data":{"id":1,"nama":"Budi","event_id":1}}` |
+| POST (201) | `{"sukses":true,"pesan":"Panitia berhasil ditambahkan.","insertId":1,"data":{"id":1,"nama":"Budi"}}` |
+| PUT (200) | `{"sukses":true,"pesan":"Panitia berhasil diperbarui.","data":{"id":1,"jabatan":"Koordinator"}}` |
+| DELETE (200) | `{"sukses":true,"pesan":"Panitia berhasil dihapus."}` |
 
-#### Validasi dan Keamanan
+Contoh respons error 404:
 
-- Validasi Regex secara real-time.
-- Validasi input dan ID pada server.
-- Prepared statement untuk mencegah SQL Injection.
-- Penggunaan textContent untuk mencegah XSS pada rendering data.
-- Respons error tanpa membocorkan detail internal server.
+```json
+{
+  "sukses": false,
+  "pesan": "Panitia tidak ditemukan."
+}
+```
 
-#### Pengujian
+#### Integrasi Frontend
 
-Pengujian API menggunakan Postman atau Thunder Client,
-sedangkan pengujian Zero Reload menggunakan Chrome
-DevTools pada tab Network dengan filter Fetch/XHR.
+- CRUD menggunakan Fetch API tanpa reload halaman.
+- Live search menggunakan debounce.
+- Validasi input pada frontend dan backend.
+- Implementasi lima UI State.
+- Pencegahan double submit.
+- Form tambah dan edit terintegrasi dalam halaman.
 
+### 7.3 Modul Peserta – Sisilia
 
-## 8. Panduan Instalasi Lokal
+**Penanggung Jawab:** Sisilia Putri Hambut  
+**NIM:** 42530010  
+**Branch:** `feature/api-peserta-sisil`
+
+#### Pengembangan Fitur
+
+| Berkas | Fungsi |
+|---|---|
+| `routes/apipesertaRouters.js` | Endpoint REST API Peserta |
+| `routes/pesertaRoutes.js` | Route halaman Peserta |
+| `public/js/modul-peserta.js` | Fetch API, Zero Reload, dan UI State |
+| `views/pages/peserta/` | Antarmuka modul Peserta |
+| `app.js` | Registrasi API dan middleware |
+
+#### Kontrak REST API Peserta
+
+| Method | Endpoint | Fungsi | HTTP Status |
+|---|---|---|---|
+| GET | `/api/peserta` | Daftar peserta | 200, 500 |
+| GET | `/api/peserta/:id` | Detail peserta | 200, 400, 404, 500 |
+| POST | `/api/peserta` | Tambah peserta | 201, 400, 500 |
+| PUT | `/api/peserta/:id` | Edit peserta | 200, 400, 404, 500 |
+| DELETE | `/api/peserta/:id` | Hapus peserta | 200, 400, 404, 500 |
+
+Parameter `q` digunakan untuk pencarian berdasarkan
+nama atau email.
+
+Contoh: `/api/peserta?q=Budi`
+
+#### Contoh Request Body POST dan PUT
+
+```json
+{
+  "nama": "Budi Santoso",
+  "email": "budi@mail.com"
+}
+```
+
+#### Contoh Response JSON
+
+| Operasi | Response |
+|---|---|
+| GET Daftar (200) | `{"sukses":true,"pesan":"Data berhasil dimuat","total":0,"data":[]}` |
+| GET Detail (200) | `{"sukses":true,"pesan":"Detail data ditemukan","total":1,"data":{"id":1,"nama":"Budi Santoso"}}` |
+| POST (201) | `{"sukses":true,"pesan":"Data peserta berhasil ditambahkan","total":1,"insertId":1,"data":{"id":1,"nama":"Budi Santoso"}}` |
+| PUT (200) | `{"sukses":true,"pesan":"Data peserta berhasil diperbarui","total":1,"data":{"id":1,"nama":"Budi Santoso Edit"}}` |
+| DELETE (200) | `{"sukses":true,"pesan":"Data peserta berhasil dihapus","total":1}` |
+
+Contoh respons error 404:
+
+```json
+{
+  "sukses": false,
+  "pesan": "Data peserta tidak ditemukan."
+}
+```
+
+#### Integrasi Frontend
+
+- Operasi CRUD menggunakan Fetch API.
+- Live search menggunakan debounce.
+- Validasi input pada server.
+- Implementasi lima UI State.
+- Penanganan error dan retry.
+- Pencegahan double submit.
+- Rendering data menggunakan textContent.
+
+Catatan verifikasi: payload POST dan PUT serta nama file
+router perlu dicocokkan dengan implementasi akhir modul
+Peserta. Pastikan kolom wajib NIM dan prodi pada skema
+database akhir telah ditangani.
+
+### 7.4 Modul Tugas – Catherine
+
+**Penanggung Jawab:** Catherine Soenarjo  
+**NIM:** 42530026  
+**Branch:** `feature/api-tugas-catherine`
+
+#### Pengembangan Fitur
+
+| Berkas | Fungsi |
+|---|---|
+| `models/tugasModel.js` | Operasi CRUD dan pencarian tugas |
+| `controllers/tugasController.js` | Rendering halaman dan validasi |
+| `controllers/api/apiTugasController.js` | Pengelolaan REST API |
+| `routes/api/apiTugas.js` | Endpoint REST API Tugas |
+| `public/js/modul-tugas.js` | Fetch API, Zero Reload, dan UI State |
+| `views/pages/tugas/main-task.ejs` | Daftar tugas |
+| `views/pages/tugas/form.ejs` | Form tambah dan edit |
+| `public/css/style.css` | Tampilan antarmuka |
+
+#### Kontrak REST API Tugas
+
+| Method | Endpoint | Fungsi | HTTP Status |
+|---|---|---|---|
+| GET | `/api/tugas?event_id=1` | Daftar tugas | 200, 400, 404, 500 |
+| GET | `/api/tugas/:id?event_id=1` | Detail tugas | 200, 400, 404, 500 |
+| POST | `/api/tugas?event_id=1` | Tambah tugas | 201, 400, 404, 500 |
+| PUT | `/api/tugas/:id?event_id=1` | Edit tugas | 200, 400, 404, 500 |
+| DELETE | `/api/tugas/:id?event_id=1` | Hapus tugas | 200, 400, 404, 500 |
+
+Parameter `event_id` digunakan untuk menentukan event.
+Parameter `q`, `divisi`, dan `status` digunakan untuk
+pencarian dan filter data tugas.
+
+#### Contoh Request Body POST dan PUT
+
+```json
+{
   "nama_task": "Persiapan konsumsi",
   "divisi": "Konsumsi",
   "prioritas": "tinggi",
@@ -439,239 +533,183 @@ DevTools pada tab Network dengan filter Fetch/XHR.
 }
 ```
 
-#### Contoh Respons GET Daftar (200 OK)
+#### Contoh Response JSON
 
-```json
-{
-  "sukses": true,
-  "pesan": "Data berhasil dimuat",
-  "total": 1,
-  "data": [
-    {
-      "id": 1,
-      "nama": "Budi Santoso",
-      "email": "budi@mail.com"
-    }
-  ]
-}
-```
+| Operasi | Response |
+|---|---|
+| GET Daftar (200) | `{"sukses":true,"pesan":"Daftar tugas dimuat.","total":0,"data":[]}` |
+| GET Detail (200) | `{"sukses":true,"pesan":"Detail tugas dimuat.","data":{"id":21,"nama_task":"Persiapan konsumsi"}}` |
+| POST (201) | `{"sukses":true,"pesan":"Tugas berhasil ditambahkan.","insertId":21,"data":{"id":21,"nama_task":"Persiapan konsumsi"}}` |
+| PUT (200) | `{"sukses":true,"pesan":"Tugas berhasil diperbarui.","data":{"id":21,"status_task":"proses"}}` |
+| DELETE (200) | `{"sukses":true,"pesan":"Tugas berhasil dihapus.","data":null}` |
 
-##### Contoh Respons GET Detail (200 OK)
-  "pesan": "Data berhasil dimuat.",
-  "pesan": "Daftar tugas dimuat.",
-  "total": 0,
-  "data": []
-}
-```
-
-#### Contoh Respons GET Detail (200 OK)
-
-```json
-{
-  "sukses": true,
-  "pesan": "Detail ditemukan",
-  "total": 1,
-  "data": {
-    "id": 1,
-    "nama": "Budi Santoso",
-    "email": "budi@mail.com"
-  }
-}
-```
-
-##### Contoh Respons POST (201 Created)
-  "data": {
-    "id": 1,
-    "nama": "Budi",
-    "nim": "42530001",
-    "divisi": "Acara",
-    "jabatan": "Anggota",
-    "jenis_kelamin": "Laki-laki",
-  "pesan": "Detail tugas dimuat.",
-  "data": {
-    "id": 21,
-    "nama_task": "Cek makanan",
-    "divisi": "Konsumsi",
-    "prioritas": "tinggi",
-    "tgl_deadline": "2026-12-30",
-    "status_task": "belum",
-    "panitia_id": null,
-    "event_id": 1
-  }
-}
-```
-
-#### Contoh Respons POST (201 Created)
-
-```json
-{
-  "sukses": true,
-  "pesan": "Tersimpan",
-  "total": 1,
-  "insertId": 1,
-  "data": {
-    "id": 1,
-    "nama": "Budi Santoso",
-    "email": "budi@mail.com"
-  }
-}
-```
-
-##### Contoh Respons PUT (200 OK)
-  "pesan": "Panitia berhasil ditambahkan.",
-  "insertId": 1,
-  "data": {
-    "id": 1,
-    "nama": "Budi",
-    "nim": "42530001",
-    "divisi": "Acara",
-    "jabatan": "Anggota",
-    "jenis_kelamin": "Laki-laki",
-    "event_id": 1
-  }
-  "pesan": "Tugas berhasil ditambahkan.",
-  "data": {
-    "id": 21,
-    "nama_task": "Cek makanan",
-    "divisi": "Konsumsi",
-    "prioritas": "tinggi",
-    "tgl_deadline": "2026-12-30",
-    "status_task": "belum",
-    "panitia_id": null,
-    "event_id": 1
-  },
-  "insertId": 21
-}
-```
-
-#### Contoh Respons PUT (200 OK)
-
-```json
-{
-  "sukses": true,
-  "pesan": "Diperbarui",
-  "total": 1,
-  "data": {
-    "id": 1,
-    "nama": "Budi Santoso Edit",
-    "email": "budi@mail.com"
-  }
-}
-```
-
-##### Contoh Respons DELETE (200 OK)
-  "pesan": "Panitia berhasil diperbarui.",
-  "data": {
-    "id": 1,
-    "nama": "Budi",
-    "nim": "42530001",
-    "divisi": "Acara",
-    "jabatan": "Koordinator",
-    "jenis_kelamin": "Laki-laki",
-  "pesan": "Tugas berhasil diperbarui.",
-  "data": {
-    "id": 21,
-    "nama_task": "Cek makanan",
-    "divisi": "Konsumsi",
-    "prioritas": "tinggi",
-    "tgl_deadline": "2026-12-30",
-    "status_task": "proses",
-    "panitia_id": null,
-    "event_id": 1
-  }
-}
-```
-
-#### Contoh Respons DELETE (200 OK)
-
-```json
-{
-  "sukses": true,
-  "pesan": "Dihapus",
-  "total": 1
-}
-```
-
-##### Contoh Respons Error (400 / 404 / 500)
-  "pesan": "Panitia berhasil dihapus."
-  "pesan": "Tugas berhasil dihapus.",
-  "data": null
-}
-```
-
-#### Contoh Respons Error (404 Not Found)
+Contoh respons error 404:
 
 ```json
 {
   "sukses": false,
-  "pesan": "Data tidak ditemukan."
-}
-```
-  "pesan": "Panitia tidak ditemukan."
-}
-```
-
   "pesan": "Tugas tidak ditemukan."
 }
 ```
 
-### 7.4 Integrasi Public REST API Eksternal
+#### Integrasi Frontend
+
+- CRUD menggunakan Fetch API tanpa reload halaman.
+- Live search dan filter secara asinkron.
+- Implementasi lima UI State.
+- Pencegahan double submit.
+- Toast Notification.
+- Pemeriksaan hari libur nasional pada tanggal deadline.
+
+### 7.5 Implementasi Fetch API dan Zero Reload
+
+Komunikasi frontend dan backend menggunakan Fetch API
+dengan async/await pada operasi CRUD dan pencarian.
+
+Pengiriman form tradisional dicegah menggunakan
+event.preventDefault(). Setelah operasi berhasil, data
+diperbarui melalui API dan manipulasi DOM tanpa
+memuat ulang halaman secara penuh.
+
+### 7.6 Implementasi Lima UI State
+
+| UI State | Fungsi |
+|---|---|
+| Idle | Kondisi awal sebelum data dimuat |
+| Loading | Indikator proses request berlangsung |
+| Success | Menampilkan data atau pesan keberhasilan |
+| Empty | Menampilkan pesan jika data kosong |
+| Error + Retry | Menampilkan pesan kesalahan dan tombol Coba Lagi |
+
+### 7.7 Validasi dan Keamanan Database
+
+- Validasi Regex secara real-time pada frontend.
+- Validasi ulang input pada backend.
+- Query SQL berparameter menggunakan placeholder `?`.
+- Prepared statement melalui pool.execute() pada modul terkait.
+- Penggunaan textContent untuk rendering data yang aman.
+- Pemeriksaan HTTP status menggunakan response.ok.
+- Penanganan kesalahan menggunakan try, catch, dan finally.
+- Pencegahan double submit.
+- Respons error tanpa membocorkan detail internal database.
+
+Contoh respons kesalahan server:
+
+```json
+{
+  "sukses": false,
+  "pesan": "Terjadi kesalahan pada server."
+}
+```
+
+### 5.8 Integrasi Public REST API Eksternal
 
 **Nama API:** API Hari Libur Indonesia
 
-**URL:** https://api-harilibur.vercel.app/api
+**Endpoint:**  
+https://api-harilibur.vercel.app/api?year=2027
 
-**Dokumentasi:** https://github.com/kresnasatya/api-harilibur
+Parameter tahun disesuaikan dengan tanggal yang dipilih.
 
-**Tujuan:** Membantu panitia mengetahui apakah tanggal deadline tugas bertepatan dengan hari libur nasional sehingga dapat mempertimbangkan jadwal pengerjaan tugas.
+**Dokumentasi:**  
+https://github.com/kresnasatya/api-harilibur
 
-**Cara Kerja:**
-- Mengakses API secara langsung dari frontend melalui `fetch()` berdasarkan tahun deadline yang dipilih.
-- Menggunakan `find()` untuk mencari tanggal yang sesuai dengan hari libur nasional.
-- Menampilkan informasi hari libur menggunakan `textContent`.
-- Menampilkan loading state selama proses pengambilan data.
-- Menggunakan `try...catch...finally` untuk menangani kegagalan permintaan.
-- Menyediakan tombol Cek Lagi apabila API gagal diakses.
-- Kegagalan API eksternal tidak menghalangi proses penyimpanan tugas selama server aplikasi tetap dapat diakses.
+#### Tujuan Integrasi
 
-## 7. Panduan Instalasi Lokal
+API digunakan untuk membantu penentuan jadwal event dan
+deadline tugas dengan menyediakan informasi mengenai
+hari libur nasional.
+
+#### Penerapan
+
+| Modul | Fungsi |
+|---|---|
+| Event | Memeriksa tanggal pelaksanaan event |
+| Tugas | Memeriksa tanggal deadline tugas |
+
+#### Cara Kerja
+
+- API diakses langsung melalui Fetch API pada frontend.
+- Tahun diperoleh dari tanggal yang dipilih pengguna.
+- Data kalender diperiksa menggunakan method find().
+- Hasil pemeriksaan ditampilkan menggunakan textContent.
+- Loading State ditampilkan saat request berlangsung.
+- Error State ditampilkan jika API gagal diakses.
+- Tombol Cek Lagi disediakan untuk mengulangi request.
+- Kegagalan API eksternal tidak menghalangi penyimpanan
+  selama API internal masih dapat diakses.
+- Pemeriksaan dilakukan tanpa reload halaman.
+
+### 7.9 Panduan Pengujian Milestone 2
+
+| Skenario Pengujian | Hasil yang Diharapkan |
+|---|---|
+| GET daftar dan detail | HTTP 200 |
+| POST data valid | HTTP 201 |
+| PUT data valid | HTTP 200 |
+| DELETE data | HTTP 200 |
+| Input tidak valid | HTTP 400 |
+| ID valid tetapi tidak ditemukan | HTTP 404 |
+| Gangguan database | HTTP 500 |
+| CRUD dan pencarian | Tanpa reload halaman |
+| Data tidak tersedia | Empty State |
+| Jaringan lambat | Loading State |
+| Request gagal | Error State dan Retry |
+| Pengiriman berulang | Double submit dicegah |
+| Pengujian SQL Injection | Input diproses sebagai parameter |
+| Pengujian XSS | Data tidak dieksekusi sebagai skrip |
+| Pemilihan tanggal | Informasi hari libur ditampilkan |
+| API eksternal gagal | Pesan kesalahan dan tombol Retry |
+
+Pengujian endpoint dilakukan menggunakan Postman atau
+Thunder Client. Pengujian Zero Reload dilakukan melalui
+Chrome DevTools pada tab Network dengan filter Fetch/XHR
+dan Doc.
+
+Tabel tersebut merupakan skenario dan hasil yang diharapkan,
+bukan pernyataan bahwa seluruh pengujian telah lulus.
+
+---
+
+## 8. Panduan Instalasi Lokal
 
 ### Prasyarat
 
-Pastikan perangkat telah memiliki:
+- Node.js dan npm.
+- MySQL.
+- Git.
+- Visual Studio Code atau editor lainnya.
 
-- Node.js dan npm
-- MySQL
-- Git
-- Visual Studio Code atau editor kode lainnya
-
-### Langkah 1 - Clone Repository
+### Langkah 1 – Clone Repository
 
 ```bash
 git clone https://github.com/adeliafebriana152-beep/pemweb-uas-kelompok-08.git
-```
-
-Masuk ke direktori proyek:
-
-```bash
 cd pemweb-uas-kelompok-08
 ```
 
-### Langkah 2 - Instal Dependensi
+### Langkah 2 – Instal Dependensi
 
 ```bash
 npm install
 ```
 
-### Langkah 3 - Konfigurasi Environment
+### Langkah 3 – Konfigurasi Environment
 
-Salin file `.env.example` menjadi `.env`.
+Salin file .env.example menjadi .env.
+
+Git Bash, Linux, atau macOS:
 
 ```bash
 cp .env.example .env
 ```
 
-Sesuaikan isi file `.env` dengan konfigurasi MySQL lokal:
+Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Sesuaikan konfigurasi database:
 
 ```env
 PORT=3000
@@ -681,19 +719,19 @@ DB_PASSWORD=
 DB_NAME=db_pemweb_uts_kelompok_8
 ```
 
-Isi `DB_PASSWORD` sesuai password MySQL yang digunakan.
+Isi DB_PASSWORD sesuai konfigurasi MySQL lokal.
 
-### Langkah 4 - Import Database
+### Langkah 4 – Import Database
 
-1. Aktifkan layanan MySQL.
-2. Buka MySQL Workbench atau phpMyAdmin yang terhubung ke server.
-3. Import file `Database.sql` dari direktori proyek.
-4. Pastikan database dan tabel berhasil dibuat.
+1. Aktifkan MySQL.
+2. Buka MySQL Workbench atau phpMyAdmin.
+3. Import file Database.sql.
+4. Pastikan database dan tabel tersedia.
 
-Lakukan backup apabila sebelumnya sudah memiliki data pada
-database dengan nama yang sama.
+Lakukan backup apabila database dengan nama yang sama
+sudah tersedia.
 
-### Langkah 5 - Menjalankan Aplikasi
+### Langkah 5 – Jalankan Aplikasi
 
 ```bash
 npm run dev
@@ -703,37 +741,77 @@ Buka aplikasi melalui browser:
 
 http://localhost:3000
 
-## 8. Git Workflow dan Kolaborasi Tim
+---
 
-Pengembangan proyek menggunakan Git dan GitHub dengan pembagian
-branch sebagai berikut:
+## 9. Git Workflow dan Kolaborasi Tim
 
-- `main`: branch utama untuk versi stabil aplikasi.
-- `development`: branch integrasi hasil pengembangan anggota.
-- `feature/frontend-...`: branch pengembangan frontend masing-masing
-  anggota sesuai modul yang menjadi tanggung jawabnya.
+### 9.1 Branch Utama
 
-Alur pengembangan:
+| Branch | Fungsi |
+|---|---|
+| main | Versi stabil aplikasi |
+| development | Integrasi hasil pengembangan seluruh anggota |
 
-1. Setiap anggota mengembangkan modul pada branch fitur masing-masing.
+### 9.2 Branch Milestone 1
+
+| Branch | Modul |
+|---|---|
+| feature/frontend-event-adel | Event |
+| feature/frontend-panitia-emilia | Panitia |
+| feature/frontend-peserta-sisilia | Peserta |
+| feature/frontend-tugas-catherine | Tugas |
+
+### 9.3 Branch Milestone 2
+
+| Branch | Modul |
+|---|---|
+| feature/api-event-adel | Event |
+| feature/api-panitia-emilia | Panitia |
+| feature/api-peserta-sisil | Peserta |
+| feature/api-tugas-catherine | Tugas |
+
+### 9.4 Alur Kolaborasi
+
+1. Pengembangan dilakukan pada branch fitur masing-masing.
 2. Perubahan dibuat melalui commit secara bertahap.
-3. Branch fitur di-push ke repository GitHub.
-4. Setiap anggota mengajukan Pull Request menuju branch `development`.
-5. Hasil pengembangan ditinjau dan diuji bersama.
-6. Setelah integrasi berhasil, dibuat Pull Request dari
-   `development` menuju `main`.
+3. Branch fitur di-push ke GitHub.
+4. Pull Request dibuat menuju development.
+5. Anggota kelompok melakukan Peer Code Review.
+6. Seluruh modul diintegrasikan dan diuji bersama.
+7. Development di-merge ke main.
+8. Versi final ditandai menggunakan Git Tag.
 
-File `.env` dan folder `node_modules` tidak diunggah ke GitHub
-untuk menjaga keamanan konfigurasi dan kebersihan repository.
+### 9.5 Git Tag Milestone 2
 
-## Kesimpulan
+Nama tag:
 
-Modernisasi frontend Eventify dilakukan dengan menerapkan
-JavaScript ES6+, manipulasi DOM, Custom Modal, Event Delegation,
-validasi formulir berbasis Regex, dan interaktivitas tanpa reload
-halaman.
+`v2.0-milestone2`
 
-Pengembangan ini ditujukan untuk meningkatkan kemudahan pengguna,
-efisiensi interaksi, dan keamanan saat menampilkan data,
-serta mendukung kolaborasi kelompok melalui penggunaan Git,
-branch fitur, commit bertahap, dan Pull Request.
+Tag dibuat pada versi final branch main setelah proses
+integrasi, review, dan pengujian seluruh modul selesai.
+Tag dapat dibuat melalui GitHub Release atau terminal.
+
+### 9.6 Keamanan Repository
+
+File .env dan folder node_modules/ dikecualikan dari
+repository melalui .gitignore.
+
+File .env.example digunakan sebagai contoh konfigurasi
+tanpa menyertakan kredensial database pribadi.
+
+---
+
+## 10. Kesimpulan
+
+Milestone 1 Eventify berfokus pada modernisasi frontend
+menggunakan JavaScript ES6+, manipulasi DOM, Custom Modal,
+Event Delegation, dan validasi Regex.
+
+Milestone 2 melanjutkan pengembangan tersebut melalui
+integrasi RESTful JSON API, Fetch API, Zero Reload,
+lima UI State, validasi server, keamanan database,
+serta Public REST API Hari Libur Nasional.
+
+Seluruh proses pengembangan dilakukan secara kolaboratif
+menggunakan Git dan GitHub melalui branch fitur,
+commit bertahap, Pull Request, dan Peer Code Review.
