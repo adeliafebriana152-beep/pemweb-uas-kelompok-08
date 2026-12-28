@@ -47,7 +47,7 @@ pengguna yang lebih baik.
 | Adelia | Event | `public/js/modul-event.js` | Custom Modal Detail dan Hapus, Event Delegation, Validasi Regex Real-Time, Live Search, Filter Status, Live Counter, Live Preview, dan Anti-XSS. |
 | Emilia | Panitia | `public/js/modul-panitia.js` | Custom Modal Hapus, Event Delegation, Validasi Regex Real-Time pada NIM, Divisi, dan Jabatan, Live Search, serta Anti-XSS. |
 | Sisilia | Peserta | `public/js/modul-peserta.js` | Custom Modal Detail dan Hapus, Event Delegation, Validasi Regex Real-Time pada NIM, Nomor HP, dan Email, Live Search, Live Counter, serta Anti-XSS. |
-| Catherine | Tugas | `public/js/tugas.js` | Custom Modal Hapus, Event Delegation, Validasi Regex Real-Time, Live Search, Toast Notification, serta pesan validasi menggunakan textContent. |
+| Catherine | Tugas | `public/js/modul-tugas.js` | Custom Modal Hapus, Event Delegation, Validasi Regex Real-Time, Live Search, Toast Notification, serta pesan validasi menggunakan textContent. |
 
 ## 5. Implementasi Modernisasi Frontend (Milestone 1)
 
@@ -265,6 +265,37 @@ Endpoint GET mendukung parameter `q` untuk pencarian
 dan `status` untuk filter event.
 
 Penanggung jawab: Made Adelia Febriana (42530007).
+### 7.3 Modul Tugas - Catherine
+
+*Nama:* Catherine Soenarjo  
+*NIM:* 42530026
+*Branch:* feature/api-tugas-catherine
+
+### 1. Pengembangan Fitur
+
+| Berkas | Fitur yang Diimplementasikan |
+|---|---|
+| `models/tugasModel.js` | Menambahkan pencarian data berdasarkan nama tugas menggunakan `LIKE ?` dan prepared statement. |
+| `controllers/tugasController.js` | Menyesuaikan render halaman dan menggunakan kembali fungsi validasi backend. |
+| `controllers/api/apiTugasController.js` | Menangani operasi CRUD melalui REST API dengan respons JSON yang konsisten, validasi server, dan HTTP status code yang sesuai. |
+| `routes/api/apiTugas.js` | Mendefinisikan lima endpoint REST API dan menangani kesalahan server. |
+| `public/js/modul-tugas.js` | Menerapkan CRUD tanpa reload menggunakan Fetch API dan `async/await`, penanganan error dengan `try...catch...finally`, pemeriksaan `res.ok`, 5 UI State, anti-double submit, live search dengan debounce, filter otomatis, serta render data menggunakan `DocumentFragment`, `textContent`, dan `replaceChildren()`. |
+| `main-task.ejs` dan `form.ejs` | Menggabungkan tampilan daftar dan formulir menggunakan EJS `include` serta mengatur tampilannya melalui manipulasi DOM. |
+| `public/css/style.css` | Menambahkan tampilan loading dan menyesuaikan tampilan formulir serta tombol ketika proses berlangsung. |
+
+Fitur Milestone 1 seperti Custom Modal, Event Delegation, Validasi Regex Real-Time, dan Toast Notification tetap dipertahankan.
+
+### 2. Kontrak REST API
+
+| Method | Endpoint | Keterangan | Status Code |
+|---|---|---|---|
+| GET | `/api/tugas?event_id=1&q=...` | Mengambil dan mencari daftar tugas | 200, 400, 404, 500 |
+| GET | `/api/tugas/:id?event_id=1` | Mengambil detail tugas | 200, 400, 404, 500 |
+| POST | `/api/tugas?event_id=1` | Menambahkan tugas | 201, 400, 404, 500 |
+| PUT | `/api/tugas/:id?event_id=1` | Memperbarui tugas | 200, 400, 404, 500 |
+| DELETE | `/api/tugas/:id?event_id=1` | Menghapus tugas | 200, 400, 404, 500 |
+
+Parameter `event_id` wajib disertakan untuk menentukan event yang dipilih. Parameter `q`, `divisi`, dan `status` bersifat opsional untuk pencarian dan filter data.
 
 #### Contoh Request Body POST dan PUT
 
@@ -339,6 +370,123 @@ DevTools pada tab Network dengan filter Fetch/XHR.
 
 
 ## 8. Panduan Instalasi Lokal
+  "nama_task": "Persiapan konsumsi",
+  "divisi": "Konsumsi",
+  "prioritas": "tinggi",
+  "tgl_deadline": "2026-12-30",
+  "status_task": "belum",
+  "panitia_id": null
+}
+```
+
+#### Contoh Respons GET Daftar (200 OK)
+
+```json
+{
+  "sukses": true,
+  "pesan": "Daftar tugas dimuat.",
+  "total": 0,
+  "data": []
+}
+```
+
+#### Contoh Respons GET Detail (200 OK)
+
+```json
+{
+  "sukses": true,
+  "pesan": "Detail tugas dimuat.",
+  "data": {
+    "id": 21,
+    "nama_task": "Cek makanan",
+    "divisi": "Konsumsi",
+    "prioritas": "tinggi",
+    "tgl_deadline": "2026-12-30",
+    "status_task": "belum",
+    "panitia_id": null,
+    "event_id": 1
+  }
+}
+```
+
+#### Contoh Respons POST (201 Created)
+
+```json
+{
+  "sukses": true,
+  "pesan": "Tugas berhasil ditambahkan.",
+  "data": {
+    "id": 21,
+    "nama_task": "Cek makanan",
+    "divisi": "Konsumsi",
+    "prioritas": "tinggi",
+    "tgl_deadline": "2026-12-30",
+    "status_task": "belum",
+    "panitia_id": null,
+    "event_id": 1
+  },
+  "insertId": 21
+}
+```
+
+#### Contoh Respons PUT (200 OK)
+
+```json
+{
+  "sukses": true,
+  "pesan": "Tugas berhasil diperbarui.",
+  "data": {
+    "id": 21,
+    "nama_task": "Cek makanan",
+    "divisi": "Konsumsi",
+    "prioritas": "tinggi",
+    "tgl_deadline": "2026-12-30",
+    "status_task": "proses",
+    "panitia_id": null,
+    "event_id": 1
+  }
+}
+```
+
+#### Contoh Respons DELETE (200 OK)
+
+```json
+{
+  "sukses": true,
+  "pesan": "Tugas berhasil dihapus.",
+  "data": null
+}
+```
+
+#### Contoh Respons Error (404 Not Found)
+
+```json
+{
+  "sukses": false,
+  "pesan": "Tugas tidak ditemukan."
+}
+```
+
+### 7.4 Integrasi Public REST API Eksternal
+
+**Nama API:** API Hari Libur Indonesia
+
+**URL:** https://api-harilibur.vercel.app/api
+
+**Dokumentasi:** https://github.com/kresnasatya/api-harilibur
+
+**Tujuan:** Membantu panitia mengetahui apakah tanggal deadline tugas bertepatan dengan hari libur nasional sehingga dapat mempertimbangkan jadwal pengerjaan tugas.
+
+**Cara Kerja:**
+- Mengakses API secara langsung dari frontend melalui `fetch()` berdasarkan tahun deadline yang dipilih.
+- Menggunakan `find()` untuk mencari tanggal yang sesuai dengan hari libur nasional.
+- Menampilkan informasi hari libur menggunakan `textContent`.
+- Menampilkan loading state selama proses pengambilan data.
+- Menggunakan `try...catch...finally` untuk menangani kegagalan permintaan.
+- Menyediakan tombol Cek Lagi apabila API gagal diakses.
+- Kegagalan API eksternal tidak menghalangi proses penyimpanan tugas selama server aplikasi tetap dapat diakses.
+
+## 7. Panduan Instalasi Lokal
 
 ### Prasyarat
 
@@ -429,7 +577,6 @@ Alur pengembangan:
 
 File `.env` dan folder `node_modules` tidak diunggah ke GitHub
 untuk menjaga keamanan konfigurasi dan kebersihan repository.
-
 
 ## Kesimpulan
 

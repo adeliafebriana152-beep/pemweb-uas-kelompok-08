@@ -24,6 +24,13 @@ app.locals.formatTanggal = (str) => {
 };
 app.locals.formatWaktu = (str) => (str ? String(str).slice(0, 5) + ' WIB' : '-');
 
+app.use(express.json());
+app.use('/api/tugas', (err, req, res, next) => {
+  console.error(err);
+  res.status(400).json({ sukses: false, pesan: 'Body JSON tidak valid.' });
+});
+app.use('/api/tugas', require('./routes/api/apiTugas'));
+
 app.get('/', (req, res) => res.redirect('/event'));
 app.use('/event', eventRoutes);
 app.use('/event/:eventId/peserta', pesertaRoutes);
