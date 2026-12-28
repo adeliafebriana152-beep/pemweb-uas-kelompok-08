@@ -7,6 +7,10 @@ const pesertaRoutes = require('./routes/pesertaRoutes');
 const panitiaRoutes = require('./routes/panitiaRoutes');
 const apiPanitiaRoutes = require('./routes/apiPanitiaRoutes');
 const tugasRoutes = require('./routes/tugasRoutes');
+
+
+const pesertaApiRoutes = require('./routes/api/peserta');
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -26,6 +30,7 @@ app.locals.formatTanggal = (str) => {
 };
 app.locals.formatWaktu = (str) => (str ? String(str).slice(0, 5) + ' WIB' : '-');
 
+app.use('/api/peserta', pesertaApiRoutes);
 app.use(express.json());
 app.use('/api/tugas', (err, req, res, next) => {
   console.error(err);
@@ -41,6 +46,18 @@ app.use('/api/event/:eventId/panitia', apiPanitiaRoutes);
 app.use('/event/:eventId/task', tugasRoutes);
 app.use('/api/event', eventApiRoutes);
 
+app.use('/api', (req, res) => {
+  res.status(404).json({ sukses: false, pesan: 'Endpoint API tidak ditemukan.' });
+});
+
+app.use((req, res) => res.status(404).send('Halaman tidak ditemukan'));
+
+app.use((err, req, res, next) => {
+  console.error(err);
+  if (req.originalUrl.startsWith('/api/')) {
+    return res.status(500).json({ sukses: false, pesan: 'Terjadi kesalahan pada server.' });
+  }
+  res.status(500).send('Terjadi kesalahan pada server');
 app.use((req, res) => {
     if (req.path.startsWith('/api/')) {
         return res.status(404).json({
