@@ -1,11 +1,16 @@
 const pool = require('../config/db');
 
-async function getAll(eventId, { divisi, status } = {}) {
+async function getAll(eventId, { divisi, status, q } = {}) {
   let sql =
     'SELECT t.*, p.nama AS nama_pic ' +
     'FROM tugas t LEFT JOIN panitia p ON p.id = t.panitia_id ' +
     'WHERE t.event_id = ?';
   const params = [eventId];
+  
+  if (q) {
+    sql += ' AND t.nama_task LIKE ?';
+    params.push('%' + q + '%');
+  }
   if (divisi) {
     sql += ' AND t.divisi = ?';
     params.push(divisi);

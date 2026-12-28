@@ -14,8 +14,8 @@ function tanggalValid(str) {
 
 function validate(body, panitiaList) {
   const data = {
-    nama_task: (body.nama_task || '').trim(),
-    divisi: (body.divisi || '').trim(),
+    nama_task: typeof body.nama_task === 'string' ? body.nama_task.trim() : '',
+    divisi: typeof body.divisi === 'string' ? body.divisi.trim() : '',
     prioritas: body.prioritas,
     tgl_deadline: body.tgl_deadline,
     status_task: body.status_task,
@@ -25,9 +25,9 @@ function validate(body, panitiaList) {
 
   if (!data.nama_task || !data.divisi) errors.push('Nama tugas dan divisi wajib diisi.');
   else if (data.nama_task.length > 150) errors.push('Nama tugas maksimal 150 karakter.');
-    if (data.divisi && !DIVISI.includes(data.divisi)) errors.push('Divisi tidak valid, pilih salah satu: ' + DIVISI.join(', ') + '.');
+  if (data.divisi && !DIVISI.includes(data.divisi)) errors.push('Divisi tidak valid, pilih salah satu: ' + DIVISI.join(', ') + '.');
   if (!PRIORITAS.includes(data.prioritas)) errors.push('Prioritas tidak valid.');
-  if (!tanggalValid(data.tgl_deadline)) errors.push('Tanggal deadline tidak valid.');
+  if (typeof data.tgl_deadline !== 'string' || !tanggalValid(data.tgl_deadline)) errors.push('Tanggal deadline tidak valid.');
   if (!STATUS_TASK.includes(data.status_task)) errors.push('Status tugas tidak valid.');
 
   if (data.panitia_id !== null && !panitiaList.some((p) => p.id === data.panitia_id)) {
@@ -36,38 +36,33 @@ function validate(body, panitiaList) {
   return { data, errors };
 }
 
-async function renderForm(req, res, status, { title, action, task, errors }) {
-  const panitiaList = await Panitia.getOptions(req.event.id);
-  const divisiOptions = [...new Set(panitiaList.map((p) => p.divisi))];
-  res.status(status).render('pages/tugas/form', {
-    title, action, task, errors, base: base(req),
-    panitiaList, divisiOptions, PRIORITAS, STATUS_TASK
-  });
-}
-
 exports.getListTask = async (req, res, next) => {
   try {
-    const divisi = req.query.divisi ? String(req.query.divisi) : '';
-    const status = STATUS_TASK.includes(req.query.status) ? req.query.status : '';
-    const [tasks, divisiList] = await Promise.all([
-      Tugas.getAll(req.event.id, { divisi, status }),
-      Tugas.getDivisiList(req.event.id)
-    ]);
+    const panitiaList = await Panitia.getOptions(req.event.id);
     res.render('pages/tugas/main-task', {
-      tasks, divisiList, STATUS_TASK, divisiAktif: divisi, statusAktif: status,
-      base: base(req), msg: req.query.msg || ''
+      base: base(req), 
+      panitiaList, 
+      divisiOptions: DIVISI, 
+      PRIORITAS, STATUS_TASK,
+      mode: req.params.id || (req.path === '/create' ? 'create' : ''),
+      task: {}, errors: []
     });
   } catch (err) { next(err); }
 };
 
-exports.getFormCreateTask = async (req, res, next) => {
-  try {
-    await renderForm(req, res, 200, {
-      title: 'Tambah Tugas', action: base(req),
-      task: { prioritas: 'sedang', status_task: 'belum' }, errors: []
-    });
-  } catch (err) { next(err); }
-};
+exports.getFormCreateTask = exports.getListTask;
+exports.getFormEditTask = exports.getListTask;
+exports.validate = validate;
+
+async function renderForm(req, res, status, options) {
+  res.status(status).render('pages/tugas/main-task', {
+    ...options, 
+    base: base(req), 
+    mode: req.params.id || 'create',
+    panitiaList: await Panitia.getOptions(req.event.id),
+    divisiOptions: DIVISI, PRIORITAS, STATUS_TASK
+  });
+}
 
 exports.postCreateTask = async (req, res, next) => {
   try {
@@ -80,16 +75,6 @@ exports.postCreateTask = async (req, res, next) => {
     }
     await Tugas.create(req.event.id, data);
     res.redirect(base(req) + '?msg=created');
-  } catch (err) { next(err); }
-};
-
-exports.getFormEditTask = async (req, res, next) => {
-  try {
-    const task = await Tugas.getById(req.params.id, req.event.id);
-    if (!task) return res.status(404).send('Tugas tidak ditemukan');
-    await renderForm(req, res, 200, {
-      title: 'Edit Tugas', action: base(req) + '/' + task.id, task, errors: []
-    });
   } catch (err) { next(err); }
 };
 

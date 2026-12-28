@@ -1349,7 +1349,7 @@ body.event-modal-open {
     transform: translateY(0);
 }
 
-/* tambahan css tugas */
+/* CSS - TUGAS - CACA */
 #form-tugas .valid {
   border-color: #16834d;
 }
@@ -1449,4 +1449,329 @@ body.event-modal-open {
     to {
         transform: rotate(360deg);
     }
+}
+
+/* ==========================================*/
+   MODUL EVENT - MILESTONE 2 -ADEL
+
+.event-module [hidden],
+.event-modal[hidden],
+.event-modal [hidden] {
+    display: none !important;
+}
+
+#event-form-modal,
+#event-modal:not([hidden]) {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+#event-form-modal .event-dialog-wide {
+    position: relative;
+    width: min(1000px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #ffffff;
+    color: #1e293b;
+    border-radius: 16px;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+#event-form-modal .event-form-heading {
+    padding-right: 32px;
+    margin-bottom: 20px;
+}
+
+#event-form-modal .event-modal-close {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    border: none;
+    background: transparent;
+    color: #475569;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+#event-form-modal .event-modal-close:hover {
+    color: #dc2626;
+}
+
+#event-modal .event-dialog {
+    width: min(600px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #ffffff;
+    color: #1e293b;
+    border-radius: 14px;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+body.event-modal-open {
+    overflow: hidden;
+}
+
+#event-form-modal .event-form-layout {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+#event-form-modal .event-field {
+    min-width: 0;
+    margin-bottom: 12px;
+}
+
+#event-form-modal input:not([type="hidden"]),
+#event-form-modal select,
+#event-form-modal textarea {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#event-form-modal textarea {
+    resize: vertical;
+}
+
+#event-form-modal .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.event-module .event-api-state {
+    padding: 32px 20px;
+    margin: 16px 0;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    text-align: center;
+    background: #ffffff;
+}
+
+.event-module .event-api-state h3 {
+    margin: 12px 0 8px;
+    font-size: 17px;
+}
+
+.event-module .event-api-state p {
+    color: #64748b;
+    margin-bottom: 12px;
+}
+
+.event-module .event-spinner,
+.event-modal .event-spinner {
+    width: 30px;
+    height: 30px;
+    margin: 0 auto;
+    border: 3px solid #e2e8f0;
+    border-top-color: #2563eb;
+    border-radius: 50%;
+    animation: event-spin 0.8s linear infinite;
+}
+
+@keyframes event-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.event-module .event-state-success {
+    background: #f0fdf4;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    font-size: 14px;
+}
+
+#event-state-empty {
+    padding: 40px 20px;
+    text-align: center;
+    color: #64748b;
+}
+
+.event-module .event-api-error,
+.event-modal .event-api-error {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    padding: 14px;
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+}
+
+#event-state-error p {
+    color: #991b1b;
+}
+
+#event-retry-btn {
+    margin-top: 10px;
+}
+
+.event-modal .event-form-loading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    color: #475569;
+    font-size: 14px;
+}
+
+.event-modal .event-form-loading .event-spinner {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+
+#event-form-modal .event-field-message {
+    color: #b91c1c;
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+#event-form-modal .is-invalid {
+    border-color: #dc2626 !important;
+}
+
+#event-form-modal .is-valid {
+    border-color: #16a34a !important;
+}
+
+#event-form-modal .event-form-summary {
+    color: #b91c1c;
+    font-size: 13px;
+}
+
+
+#event-form-modal .event-preview {
+    min-width: 0;
+    padding: 20px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+}
+
+#event-form-modal .event-preview h2 {
+    font-size: 18px;
+    margin-bottom: 16px;
+}
+
+#event-form-modal .event-preview h3 {
+    margin: 12px 0;
+}
+
+#preview-deskripsi {
+    white-space: pre-wrap;
+}
+
+#event-modal-details dd {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+
+.event-module button:disabled,
+.event-modal button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+#event-list {
+    width: 100%;
+    min-width: 0;
+}
+
+#event-table-wrap {
+    overflow-x: auto;
+}
+
+
+@media (max-width: 768px) {
+
+    #event-form-modal,
+    #event-modal:not([hidden]) {
+        padding: 10px;
+    }
+
+    #event-form-modal .event-dialog-wide,
+    #event-modal .event-dialog {
+        padding: 18px;
+        max-height: 94vh;
+    }
+
+    #event-form-modal .event-form-layout {
+        grid-template-columns: 1fr;
+    }
+
+    #event-form-modal .event-preview {
+        margin-top: 10px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    #event-form-modal .row {
+        grid-template-columns: 1fr;
+    }
+
+    #event-form-modal .form-actions {
+        flex-wrap: wrap;
+    }
+
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+
+    .event-module .event-spinner,
+    .event-modal .event-spinner {
+        animation: none;
+    }
+
+}
+/* Tambahan css Tugas (Milestone 2) */
+#app-tugas [hidden], #toast-tugas[hidden], #tambah[hidden] { display: none; }
+#app-tugas button:disabled, #tambah:disabled { opacity: .6; cursor: wait; }
+#app-tugas #muat { padding: 12px 0; color: var(--navy); }
+#app-tugas #muat::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--border);
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  margin-right: 8px;
+  animation: putarTugas .7s linear infinite;
+}
+
+#editor {
+  border-top: 1px solid #d1d5db;
+  padding-top: 16px;
+  margin-top: 16px;
+}
+
+@keyframes putarTugas { to { transform: rotate(360deg); } }
+
+#info-libur {
+  display: block;
+  margin-top: 5px;
+  color: var(--navy);
 }
