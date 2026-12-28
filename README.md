@@ -37,8 +37,10 @@ pengguna yang lebih baik.
 - EJS (Embedded JavaScript)
 - MySQL
 - Git dan GitHub
+- RESTful JSON API
+- Fetch API (async/await)
 
-## 4. Pembagian Modul Frontend Anggota
+## 4. Pembagian Modul Frontend Anggota (Milestone 1)
 
 | Anggota | Modul | Berkas JavaScript | Fitur Interaktivitas DOM/Regex |
 |---|---|---|---|
@@ -47,7 +49,7 @@ pengguna yang lebih baik.
 | Sisilia | Peserta | `public/js/modul-peserta.js` | Custom Modal Detail dan Hapus, Event Delegation, Validasi Regex Real-Time pada NIM, Nomor HP, dan Email, Live Search, Live Counter, serta Anti-XSS. |
 | Catherine | Tugas | `public/js/tugas.js` | Custom Modal Hapus, Event Delegation, Validasi Regex Real-Time, Live Search, Toast Notification, serta pesan validasi menggunakan textContent. |
 
-## 5. Implementasi Modernisasi Frontend
+## 5. Implementasi Modernisasi Frontend (Milestone 1)
 
 ### 5.1 Modul Event - Adelia
 
@@ -236,7 +238,107 @@ aplikasi, antara lain:
 Setiap modul menerapkan teknik tersebut sesuai kebutuhan
 dan fitur yang dikembangkan.
 
-## 7. Panduan Instalasi Lokal
+## 7. Implementasi Milestone 2 – Integrasi RESTful JSON API dan Fetch API ##
+Milestone 2 melanjutkan pengembangan frontend pada Milestone 1 dengan menghubungkan antarmuka aplikasi ke RESTful JSON API. Modul Event menggunakan Express.js dan MySQL sebagai backend serta Fetch API sebagai sarana komunikasi asinkron antara frontend dan backend.
+
+### 7.1 Modul Event - Adelia
+
+**Nama:** Made Adelia Febriana  
+**NIM:** 42530007  
+**Branch:** `feature/api-event-adel`
+
+Pada Milestone 2, modul Event dikembangkan menggunakan
+RESTful JSON API berbasis Express.js dan Fetch API untuk
+mendukung operasi CRUD tanpa reload halaman.
+
+#### RESTful JSON API
+
+| Method | Endpoint | Fungsi | HTTP Status |
+|---|---|---|---|
+| GET | `/api/event` | Daftar event | 200, 500 |
+| GET | `/api/event/:id` | Detail event | 200, 404, 500 |
+| POST | `/api/event` | Tambah event | 201, 400, 500 |
+| PUT | `/api/event/:id` | Edit event | 200, 400, 404, 500 |
+| DELETE | `/api/event/:id` | Hapus event | 200, 404, 409, 500 |
+
+Endpoint GET mendukung parameter `q` untuk pencarian
+dan `status` untuk filter event.
+
+Penanggung jawab: Made Adelia Febriana (42530007).
+
+#### Contoh Request Body POST dan PUT
+
+```json
+{
+    "judul": "Seminar Teknologi",
+    "deskripsi": "Seminar teknologi digital",
+    "kategori": "Akademik",
+    "tanggal": "2027-01-15",
+    "waktu": "09:00",
+    "lokasi": "Kampus",
+    "kuota": 100,
+    "status": "dibuka"
+}
+```
+
+#### Contoh Response JSON
+
+**200 OK**
+
+```json
+{
+    "sukses": true,
+    "pesan": "Data event berhasil dimuat.",
+    "total": 0,
+    "data": []
+}
+```
+
+**404 Not Found**
+
+```json
+{
+    "sukses": false,
+    "pesan": "Event tidak ditemukan."
+}
+```
+
+#### Fetch API dan Zero Reload
+
+- Operasi CRUD menggunakan Fetch API dan async/await.
+- Live search menggunakan debounce 350 ms.
+- Filter status melalui query parameter API.
+- Reusable modal untuk tambah dan edit event.
+- Pemeriksaan response.ok dan penanganan error.
+- DocumentFragment dan replaceChildren untuk pembaruan tabel.
+- Pencegahan double submit.
+
+#### Lima UI State
+
+| State | Implementasi |
+|---|---|
+| Idle | Kondisi awal sebelum data dimuat |
+| Loading | Spinner saat request berlangsung |
+| Success | Data berhasil ditampilkan |
+| Empty | Data tidak tersedia |
+| Error | Pesan kesalahan dan tombol Coba Lagi |
+
+#### Validasi dan Keamanan
+
+- Validasi Regex secara real-time.
+- Validasi input dan ID pada server.
+- Prepared statement untuk mencegah SQL Injection.
+- Penggunaan textContent untuk mencegah XSS pada rendering data.
+- Respons error tanpa membocorkan detail internal server.
+
+#### Pengujian
+
+Pengujian API menggunakan Postman atau Thunder Client,
+sedangkan pengujian Zero Reload menggunakan Chrome
+DevTools pada tab Network dengan filter Fetch/XHR.
+
+
+## 8. Panduan Instalasi Lokal
 
 ### Prasyarat
 
