@@ -236,6 +236,121 @@ aplikasi, antara lain:
 Setiap modul menerapkan teknik tersebut sesuai kebutuhan
 dan fitur yang dikembangkan.
 
+### 7.3 Modul Peserta - Sisilia
+**Penanggung Jawab:** Sisilia (42530010)
+#### 1. Pengembangan Fitur
+
+| Berkas | Fitur yang Diimplementasikan |
+|---|---|
+| `app.js` | Mengaktifkan middleware `express.json()` serta mendaftarkan router REST API `/api/peserta` dan penanganan error JSON agar terpisah dari rute halaman EJS. |
+| `routes/apipesertaRouters.js` | Mendefinisikan lima endpoint RESTful JSON API (`GET`, `GET /:id`, `POST`, `PUT /:id`, `DELETE /:id`) menggunakan Prepared Statement (`?`), validasi server, amplop JSON konsisten, dan status HTTP yang sesuai. |
+| `routes/pesertaRoutes.js` | Menyesuaikan rute halaman EJS modul peserta agar tetap berjalan berdampingan dengan endpoint JSON API. |
+| `public/js/modul-peserta.js` | Menerapkan CRUD tanpa reload (*zero-reload*) menggunakan Fetch API (`async/await`), penanganan error dengan `try...catch...finally`, pemeriksaan `res.ok`, 5 UI State (*Idle, Loading, Success, Empty, Error + Retry*), anti-double submit, pencarian *live search* dengan *debounce*, serta render data aman menggunakan `DocumentFragment`, `textContent`, dan `replaceChildren()`. |
+
+Fitur Milestone 1 seperti Custom Modal, Event Delegation, dan Validasi Regex Real-Time tetap dipertahankan.
+
+#### 2. Kontrak REST API
+
+| Method | Endpoint | Keterangan | Status Code |
+|---|---|---|---|
+| GET | `/api/peserta?q=...` | Mengambil dan mencari daftar peserta | 200, 500 |
+| GET | `/api/peserta/:id` | Mengambil detail satu peserta | 200, 400, 404, 500 |
+| POST | `/api/peserta` | Menambahkan data peserta baru | 201, 400, 500 |
+| PUT | `/api/peserta/:id` | Memperbarui data peserta berdasarkan ID | 200, 400, 404, 500 |
+| DELETE | `/api/peserta/:id` | Menghapus data peserta berdasarkan ID | 200, 400, 404, 500 |
+
+Parameter `q` bersifat opsional untuk pencarian data berdasarkan nama atau email menggunakan `LIKE ?`.
+
+##### Contoh Request Body POST dan PUT
+
+```json
+{
+  "nama": "Budi Santoso",
+  "email": "budi@mail.com"
+}
+```
+
+##### Contoh Respons GET Daftar (200 OK)
+
+```json
+{
+  "sukses": true,
+  "pesan": "Data berhasil dimuat",
+  "total": 1,
+  "data": [
+    {
+      "id": 1,
+      "nama": "Budi Santoso",
+      "email": "budi@mail.com"
+    }
+  ]
+}
+```
+
+##### Contoh Respons GET Detail (200 OK)
+
+```json
+{
+  "sukses": true,
+  "pesan": "Detail ditemukan",
+  "total": 1,
+  "data": {
+    "id": 1,
+    "nama": "Budi Santoso",
+    "email": "budi@mail.com"
+  }
+}
+```
+
+##### Contoh Respons POST (201 Created)
+
+```json
+{
+  "sukses": true,
+  "pesan": "Tersimpan",
+  "total": 1,
+  "insertId": 1,
+  "data": {
+    "id": 1,
+    "nama": "Budi Santoso",
+    "email": "budi@mail.com"
+  }
+}
+```
+
+##### Contoh Respons PUT (200 OK)
+
+```json
+{
+  "sukses": true,
+  "pesan": "Diperbarui",
+  "total": 1,
+  "data": {
+    "id": 1,
+    "nama": "Budi Santoso Edit",
+    "email": "budi@mail.com"
+  }
+}
+```
+
+##### Contoh Respons DELETE (200 OK)
+
+```json
+{
+  "sukses": true,
+  "pesan": "Dihapus",
+  "total": 1
+}
+```
+
+##### Contoh Respons Error (400 / 404 / 500)
+
+```json
+{
+  "sukses": false,
+  "pesan": "Data tidak ditemukan."
+}
+```
 ## 7. Panduan Instalasi Lokal
 
 ### Prasyarat
