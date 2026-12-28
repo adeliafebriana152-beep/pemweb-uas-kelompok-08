@@ -563,10 +563,19 @@ function openFormModal() {
   document.body.classList.add("event-modal-open");
 
   getField("judul").focus();
+
+  cekLiburEvent();
 }
 
 function closeFormModal() {
   if (isSubmitting) return;
+  cekLiburTerakhir++;
+
+    $('event-info-libur').textContent = '';
+
+    $('event-info-libur').removeAttribute('aria-busy');
+
+    $('event-ulang-libur').hidden = true;
 
   formModal.hidden = true;
 
@@ -1037,6 +1046,78 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+// Public REST API Hari Libur Nasional
+let cekLiburTerakhir = 0;
+async function cekLiburEvent() {
+    const nomor = ++cekLiburTerakhir;
+    const tanggal = $('event-tanggal').value;
+    const info = $('event-info-libur');
+    const ulang = $('event-ulang-libur');
+
+    ulang.hidden = true;
+    info.textContent = '';
+    info.removeAttribute('aria-busy');
+
+    if (!tanggal) return;
+
+    const [tahun, bulan, hari] =
+        tanggal.split('-').map(Number);
+
+    info.textContent = 'Memeriksa hari libur...';
+    info.setAttribute('aria-busy', 'true');
+    try {
+        const response = await fetch(
+            `https://api-harilibur.vercel.app/api?year=${tahun}`,
+            {
+                signal: AbortSignal.timeout(8000)
+            }
+        );
+        if (!response.ok) {
+            throw new Error(
+                'Gagal mengambil data hari libur.'
+            );
+        }
+        const data = await response.json();
+        if (nomor !== cekLiburTerakhir) return;
+        if (!Array.isArray(data) || !data.length) {
+            throw new Error(
+                'Data kalender hari libur tidak tersedia.'
+            );
+        }
+
+        const libur = data.find(item => {
+            if (typeof item.holiday_date !== 'string') {
+                return false;
+            }
+            const [y, m, d] =
+                item.holiday_date.split('-').map(Number);
+            return y === tahun &&
+                   m === bulan &&
+                   d === hari &&
+                   item.is_national_holiday;
+        });
+        info.textContent = libur
+            ? `Hari libur nasional: ${libur.holiday_name}`
+            : 'Tanggal ini tidak tercantum sebagai hari libur nasional.';
+    } catch (error) {
+        if (nomor !== cekLiburTerakhir) return;
+        info.textContent =
+            'Kalender hari libur tidak tersedia. Event tetap bisa disimpan.';
+        ulang.hidden = false;
+    } finally {
+        if (nomor === cekLiburTerakhir) {
+            info.removeAttribute('aria-busy');
+        }
+    }
+}
+$('event-tanggal').addEventListener(
+    'change',
+    cekLiburEvent
+);
+$('event-ulang-libur').addEventListener(
+    'click',
+    cekLiburEvent
+);
 function initEventModule() {
   setEventState("idle");
   updatePreview();
