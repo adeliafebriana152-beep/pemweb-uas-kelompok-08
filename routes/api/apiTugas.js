@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const api = require('../controllers/api/apiTugasController');
+const api = require('../../controllers/api/apiTugasController');
 
 router.use(api.cekEvent);
 router.get('/', api.daftar);
