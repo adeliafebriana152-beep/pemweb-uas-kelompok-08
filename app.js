@@ -31,11 +31,37 @@ app.use('/event/:eventId/panitia', panitiaRoutes);
 app.use('/event/:eventId/task', tugasRoutes);
 app.use('/api/event', eventApiRoutes);
 
-app.use((req, res) => res.status(404).send('Halaman tidak ditemukan'));
+app.use((req, res) => {
+    if (req.path.startsWith('/api/')) {
+        return res.status(404).json({
+            sukses: false,
+            pesan: 'Endpoint API tidak ditemukan.'
+        });
+    }
+    return res.status(404).send('Halaman tidak ditemukan');
+});
 
 app.use((err, req, res, next) => {
-  console.error(err);
-  res.status(500).send('Terjadi kesalahan pada server');
+    console.error(err);
+
+    if (res.headersSent) {
+        return next(err);
+    }
+
+    if (req.path.startsWith('/api/')) {
+        if (err.type === 'entity.parse.failed') {
+            return res.status(400).json({
+                sukses: false,
+                pesan: 'Format JSON tidak valid.'
+            });
+        }
+
+        return res.status(500).json({
+            sukses: false,
+            pesan: 'Terjadi kesalahan pada server.'
+        });
+    }
+    return res.status(500).send('Terjadi kesalahan pada server.');
 });
 
 app.listen(PORT, () => console.log('Server berjalan di http://localhost:' + PORT));
