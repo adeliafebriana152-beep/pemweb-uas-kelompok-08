@@ -107,11 +107,22 @@
                                min="1000-01-01"
                                max="9999-12-31"
                                required
-                               aria-describedby="error-tanggal">
+                               aria-describedby="error-tanggal event-info-libur">
 
                         <p id="error-tanggal"
                            class="event-field-message"
                            aria-live="polite"></p>
+                        
+                         <small id="event-info-libur"
+                                role="status"
+                                aria-live="polite"></small>
+
+                        <button type="button"
+                                 id="event-ulang-libur"
+                                 class="btn btn-sm"
+                                 hidden>
+                             Cek Lagi
+                        </button>
 
                     </div>
 
