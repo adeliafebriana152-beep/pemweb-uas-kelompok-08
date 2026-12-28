@@ -1407,3 +1407,33 @@ body.event-modal-open {
 #modal-hapus:not(.aktif) {
   display: none;
 }
+
+/* Tambahan css Tugas (Milestone 2) */
+#app-tugas [hidden], #toast-tugas[hidden], #tambah[hidden] { display: none; }
+#app-tugas button:disabled, #tambah:disabled { opacity: .6; cursor: wait; }
+#app-tugas #muat { padding: 12px 0; color: var(--navy); }
+#app-tugas #muat::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--border);
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  margin-right: 8px;
+  animation: putarTugas .7s linear infinite;
+}
+
+#editor {
+  border-top: 1px solid #d1d5db;
+  padding-top: 16px;
+  margin-top: 16px;
+}
+
+@keyframes putarTugas { to { transform: rotate(360deg); } }
+
+#info-libur {
+  display: block;
+  margin-top: 5px;
+  color: var(--navy);
+}
